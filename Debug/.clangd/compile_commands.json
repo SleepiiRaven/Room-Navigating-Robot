@@ -1,0 +1,57 @@
+[
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/compass.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/fiberless-optics-transmitter.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/i_trig.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/interrupt-practice.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/interrupt-traffic.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/traffic.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/uartstdio-3.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/modules/ultrasonic.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/main.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/tm4c123gh6pm_startup_ccs.c"
+   },
+   {
+      "directory" : "/Users/emma/workspace_ccstheia/comp462final/Debug",
+      "command"   : "clang++ -I\"/Users/emma/workspace_ccstheia/comp462final\" -I\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include\" -I\"/Users/emma/ti/TivaWare\" -DPART_TM4C123GH6PM -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"/Applications/ti/ccs2101/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "/Users/emma/workspace_ccstheia/comp462final/utils.c"
+   }
+]

@@ -1,0 +1,7 @@
+# CCS includes this file after its generated source lists and before its targets.
+# Add C files in the project root or modules/; no generated file edits are needed.
+C_SRCS := $(wildcard ../*.c ../modules/*.c)
+OBJS := $(patsubst ../%.c,./%.o,$(C_SRCS))
+
+# Replace the generated object list, keeping linker scripts and libraries in order.
+ORDERED_OBJS := $(foreach obj,$(OBJS),"$(obj)") $(filter-out %.o "%.o",$(ORDERED_OBJS))

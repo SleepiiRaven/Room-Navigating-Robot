@@ -1,0 +1,22 @@
+uartstdio-3.o: ../uartstdio-3.c /Users/emma/ti/TivaWare/inc/hw_ints.h \
+  /Users/emma/ti/TivaWare/inc/hw_memmap.h \
+  /Users/emma/ti/TivaWare/inc/hw_types.h \
+  /Users/emma/ti/TivaWare/inc/hw_uart.h \
+  /Users/emma/ti/TivaWare/driverlib/debug.h \
+  /Users/emma/ti/TivaWare/driverlib/interrupt.h \
+  /Users/emma/ti/TivaWare/driverlib/rom.h \
+  /Users/emma/ti/TivaWare/driverlib/rom_map.h \
+  /Users/emma/ti/TivaWare/driverlib/sysctl.h \
+  /Users/emma/ti/TivaWare/driverlib/uart.h \
+  /Users/emma/ti/TivaWare/utils/uartstdio.h
+/Users/emma/ti/TivaWare/inc/hw_ints.h:
+/Users/emma/ti/TivaWare/inc/hw_memmap.h:
+/Users/emma/ti/TivaWare/inc/hw_types.h:
+/Users/emma/ti/TivaWare/inc/hw_uart.h:
+/Users/emma/ti/TivaWare/driverlib/debug.h:
+/Users/emma/ti/TivaWare/driverlib/interrupt.h:
+/Users/emma/ti/TivaWare/driverlib/rom.h:
+/Users/emma/ti/TivaWare/driverlib/rom_map.h:
+/Users/emma/ti/TivaWare/driverlib/sysctl.h:
+/Users/emma/ti/TivaWare/driverlib/uart.h:
+/Users/emma/ti/TivaWare/utils/uartstdio.h:

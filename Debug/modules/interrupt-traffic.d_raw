@@ -1,0 +1,35 @@
+modules/interrupt-traffic.o: ../modules/interrupt-traffic.c \
+  /Users/emma/workspace_ccstheia/comp462final/main.h \
+  /Users/emma/ti/TivaWare/inc/hw_i2c.h \
+  /Users/emma/ti/TivaWare/inc/hw_memmap.h \
+  /Users/emma/ti/TivaWare/inc/hw_types.h \
+  /Users/emma/ti/TivaWare/inc/tm4c123gh6pm.h \
+  /Users/emma/ti/TivaWare/driverlib/fpu.h \
+  /Users/emma/ti/TivaWare/driverlib/gpio.h \
+  /Users/emma/ti/TivaWare/driverlib/i2c.h \
+  /Users/emma/ti/TivaWare/driverlib/interrupt.h \
+  /Users/emma/ti/TivaWare/driverlib/pin_map.h \
+  /Users/emma/ti/TivaWare/driverlib/rom.h \
+  /Users/emma/ti/TivaWare/driverlib/rom_map.h \
+  /Users/emma/ti/TivaWare/driverlib/sysctl.h \
+  /Users/emma/ti/TivaWare/driverlib/systick.h \
+  /Users/emma/ti/TivaWare/driverlib/uart.h \
+  /Users/emma/ti/TivaWare/utils/uartstdio.h \
+  /Users/emma/ti/TivaWare/driverlib/adc.h
+/Users/emma/workspace_ccstheia/comp462final/main.h:
+/Users/emma/ti/TivaWare/inc/hw_i2c.h:
+/Users/emma/ti/TivaWare/inc/hw_memmap.h:
+/Users/emma/ti/TivaWare/inc/hw_types.h:
+/Users/emma/ti/TivaWare/inc/tm4c123gh6pm.h:
+/Users/emma/ti/TivaWare/driverlib/fpu.h:
+/Users/emma/ti/TivaWare/driverlib/gpio.h:
+/Users/emma/ti/TivaWare/driverlib/i2c.h:
+/Users/emma/ti/TivaWare/driverlib/interrupt.h:
+/Users/emma/ti/TivaWare/driverlib/pin_map.h:
+/Users/emma/ti/TivaWare/driverlib/rom.h:
+/Users/emma/ti/TivaWare/driverlib/rom_map.h:
+/Users/emma/ti/TivaWare/driverlib/sysctl.h:
+/Users/emma/ti/TivaWare/driverlib/systick.h:
+/Users/emma/ti/TivaWare/driverlib/uart.h:
+/Users/emma/ti/TivaWare/utils/uartstdio.h:
+/Users/emma/ti/TivaWare/driverlib/adc.h:
