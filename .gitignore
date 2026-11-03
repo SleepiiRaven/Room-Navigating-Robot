@@ -50,3 +50,16 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+.vscode/
+.settings/
+Debug/
+targetConfigs/
+tools/
+.ccsproject/
+.clangd/
+.cproject/
+
+.project
+
+makefile.defs
