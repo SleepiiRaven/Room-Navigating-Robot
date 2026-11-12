@@ -13,7 +13,7 @@ main.o: ../main.c ../main.h /Users/emma/ti/TivaWare/inc/hw_i2c.h \
   /Users/emma/ti/TivaWare/driverlib/systick.h \
   /Users/emma/ti/TivaWare/driverlib/uart.h \
   /Users/emma/ti/TivaWare/utils/uartstdio.h \
-  /Users/emma/ti/TivaWare/driverlib/adc.h
+  /Users/emma/ti/TivaWare/driverlib/adc.h ../utils.h
 ../main.h:
 /Users/emma/ti/TivaWare/inc/hw_i2c.h:
 /Users/emma/ti/TivaWare/inc/hw_memmap.h:
@@ -31,3 +31,4 @@ main.o: ../main.c ../main.h /Users/emma/ti/TivaWare/inc/hw_i2c.h \
 /Users/emma/ti/TivaWare/driverlib/uart.h:
 /Users/emma/ti/TivaWare/utils/uartstdio.h:
 /Users/emma/ti/TivaWare/driverlib/adc.h:
+../utils.h:

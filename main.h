@@ -19,9 +19,36 @@
 #include "utils/uartstdio.h"
 #include "driverlib/adc.h"
 
-#define UART_CLOCK_RATE 16000000U
+#include "utils.h"
+
+#define SYS_CLOCK_RATE 16000000U
 #define CLOCK_TICKS_PER_MICROSECOND 16
 #define MICROSECONDS_PER_SECOND 1000000
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    bool valid;
+} Acceleration;
+
+typedef struct {
+    int left_us_cm;
+    int right_us_cm;
+    int heading;
+    WheelCounters counters;
+    Acceleration acceleration;
+} SensorReadings;
+
+typedef struct {
+    uint32_t left;
+    uint32_t right;
+} WheelCounters;
+
+typedef struct {
+    int left;
+    int right;
+} MotorPWM;
 
 void ConfigureUART(int baud, int clock_rate);
 void Delay(uint32_t count);
@@ -31,12 +58,19 @@ int i_sin(int angle);
 int i_cos(int angle);
 void EnableInterrupts(void);
 
-void SysTick_Handler(void);
-void PortF_Handler(void);
+int current_heading;
 
-void turn_loop(void);
-void turn_init(void);
+void apply_pwm(MotorPWM pwm);
+MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target);
+int read_ultrasonic(int mod);
+int read_compass(void);
+Acceleration read_accelerometer(void);
+WheelCounters read_counters(void);
+MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm);
 
 // Ports used:
+// - A
+// - B
+// - D
 // - F
-#define PORTS_USED 0b00100000
+#define PORTS_USED 0b00110011

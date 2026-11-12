@@ -16,6 +16,10 @@ void ConfigureUART(int baud, int clock_rate){
     UARTStdioConfig(0, baud, clock_rate);
 }
 
-void DelayMS(uint32_t microseconds) {
+void DelayMS(int milliseconds) {
+    MAP_SysCtlDelay((MAP_SysCtlClockGet() / 3000U) * milliseconds);
+}
+
+void DelayMicroS(int microseconds) {
     MAP_SysCtlDelay((MAP_SysCtlClockGet() / 3000000U) * microseconds);
 }

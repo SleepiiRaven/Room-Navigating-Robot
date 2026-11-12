@@ -14,7 +14,7 @@ tm4c123gh6pm_startup_ccs.o: ../tm4c123gh6pm_startup_ccs.c ../main.h \
   /Users/emma/ti/TivaWare/driverlib/systick.h \
   /Users/emma/ti/TivaWare/driverlib/uart.h \
   /Users/emma/ti/TivaWare/utils/uartstdio.h \
-  /Users/emma/ti/TivaWare/driverlib/adc.h
+  /Users/emma/ti/TivaWare/driverlib/adc.h ../utils.h
 ../main.h:
 /Users/emma/ti/TivaWare/inc/hw_i2c.h:
 /Users/emma/ti/TivaWare/inc/hw_memmap.h:
@@ -32,3 +32,4 @@ tm4c123gh6pm_startup_ccs.o: ../tm4c123gh6pm_startup_ccs.c ../main.h \
 /Users/emma/ti/TivaWare/driverlib/uart.h:
 /Users/emma/ti/TivaWare/utils/uartstdio.h:
 /Users/emma/ti/TivaWare/driverlib/adc.h:
+../utils.h:

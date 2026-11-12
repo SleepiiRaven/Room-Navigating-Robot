@@ -15,7 +15,8 @@ modules/turn.o: ../modules/turn.c \
   /Users/emma/ti/TivaWare/driverlib/systick.h \
   /Users/emma/ti/TivaWare/driverlib/uart.h \
   /Users/emma/ti/TivaWare/utils/uartstdio.h \
-  /Users/emma/ti/TivaWare/driverlib/adc.h
+  /Users/emma/ti/TivaWare/driverlib/adc.h \
+  /Users/emma/Documents/Projects/comp462final/utils.h
 /Users/emma/Documents/Projects/comp462final/main.h:
 /Users/emma/ti/TivaWare/inc/hw_i2c.h:
 /Users/emma/ti/TivaWare/inc/hw_memmap.h:
@@ -33,3 +34,4 @@ modules/turn.o: ../modules/turn.c \
 /Users/emma/ti/TivaWare/driverlib/uart.h:
 /Users/emma/ti/TivaWare/utils/uartstdio.h:
 /Users/emma/ti/TivaWare/driverlib/adc.h:
+/Users/emma/Documents/Projects/comp462final/utils.h:

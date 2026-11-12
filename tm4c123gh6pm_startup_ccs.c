@@ -82,7 +82,7 @@ void (* const g_pfnVectors[])(void) __attribute__((section(".intvecs"), used)) =
     0,                                      // Reserved
     IntDefaultHandler,                      // The PendSV handler
     IntDefaultHandler,                        // The SysTick handler
-    IntDefaultHandler,                      // GPIO Port A
+    GPIOPortA_Handler,                      // GPIO Port A
     IntDefaultHandler,                      // GPIO Port B
     IntDefaultHandler,                      // GPIO Port C
     IntDefaultHandler,                      // GPIO Port D

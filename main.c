@@ -1,3 +1,10 @@
+//
+// Morgan McMurray and Emma Schwartz
+// COMP 462 - Final Project
+// Fall 2026
+// Kurt Zierhut
+//
+
 #include "main.h"
 
 void EnableInterrupts() {
@@ -5,9 +12,11 @@ __asm ( " CPSIE I   \n"
         " BX    LR  \n" );
 }
 
+MotorPWM current_pwm = {1600, 1600};
+
 void init(void) {
     MAP_FPULazyStackingEnable();
-    ConfigureUART(115200, UART_CLOCK_RATE);
+    ConfigureUART(115200, SYS_CLOCK_RATE);
 
     UARTprintf("=== COMP 462 Final Project Started ===\n");
     UARTprintf(" by Morgan McMurray and Emma Schwartz \n");
@@ -22,16 +31,78 @@ void init(void) {
     GPIO_PORTF_CR_R |= 0b00000001;
     GPIO_PORTF_LOCK_R = 0b00000000;
 
-    turn_init();
+    GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;
+    
+    // Enable buttons on Port F
+    GPIO_PORTF_DIR_R |= 0b00000000;
+    GPIO_PORTF_PUR_R |= 0b00010001;
+    GPIO_PORTF_DEN_R |= 0b00010001;
+
+    motors_init();
+    sensors_init();
+}
+
+void wait_for_buttons(void) {
+    int held_ms = 0;
+
+    while (held_ms < 500) {
+        DelayMicroS(1000);
+
+        if ((GPIO_PORTF_DATA_R & 0b00010001) == 0)
+            held_ms++;
+        else
+            held_ms = 0;
+    }
 }
 
 void loop(void) {
-    turn_loop(); 
+    int heading = read_compass();
+    Acceleration acceleration = read_accelerometer();
+    WheelCounters counters = read_counters();
+
+    int left_cm = read_ultrasonic(0);
+    DelayMS(30);
+
+    int right_cm = read_ultrasonic(1);
+
+    if (heading < 0) {
+        UARTprintf("Compass: read failed\n");
+    }
+
+    if (!acceleration.valid) {
+        UARTprintf("Accelerometer: read failed\n");
+    }
+
+    if (left_cm < 0) {
+        UARTprintf("Left ultrasonic: timeout\n");
+    }
+    if (right_cm < 0) {
+        UARTprintf("Right ultrasonic: timeout\n");
+    }
+
+    SensorReadings sensors = {
+        .left_us_cm = left_cm,
+        .right_us_cm = right_cm,
+        .heading = heading,
+        .counters = counters,
+        .acceleration = acceleration
+    };
+
+    MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm);
+
+    current_pwm = move_towards_pwm(current_pwm, target_pwm);
+
+    apply_pwm(current_pwm);
+
+    DelayMS(30);
 }
 
 
 int main(void) {
     init();
+
+    wait_for_buttons();
+
     while (true) {
         loop();
     }
