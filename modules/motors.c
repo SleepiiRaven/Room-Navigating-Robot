@@ -19,9 +19,11 @@
 
 #include "main.h"
 
-#define PWM_MIN 6400
-#define PWM_MAX 12800
-#define PWM_STEP 1600
+// These here are motor speeds
+// (determined by the length of time current is sent to a motor during a single pulse)
+#define PWM_MIN 6400  // minimum motor speed
+#define PWM_MAX 12800 // maximum motor speed
+#define PWM_STEP 1600 // incremental motor speed step
 
 void motors_init() {
     // ==== ENABLE PWM ====
@@ -74,13 +76,16 @@ void motors_init() {
     PWM1_1_CTL_R |= 0b00000001;
 }
 
+// Incrementally configures the forward speed of a single motor
 int move_towards(int current, int target) {
+    // Increase motor speed to the target speed if motor is not moving fast enough
     if (current < target) {
         current += PWM_STEP;
 
         if (current > target) {
             current = target;
         }
+    // Slow down motor speed to the target speed if motor is moving too fast
     } else if (current > target) {
         current -= PWM_STEP;
 
@@ -89,9 +94,11 @@ int move_towards(int current, int target) {
         }
     }
 
+    // Return the incremental change to the current motor speed
     return current;
 }
 
+// Configures both the left and right motor speeds at the same time
 MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target) {
     MotorPWM result = {
         .left = move_towards(current.left, target.left),
@@ -101,7 +108,11 @@ MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target) {
     return result;
 }
 
+// Sends the pulses to the motors, based on the configured speed
+// (configured speeds are stored in the MotorPWM struct)
 void apply_pwm(MotorPWM pwm) {
+
+    // Send pulses to the left motor
     if (pwm.left <= 0) {
         PWM1_ENABLE_R &= ~0b00000100;
     } else {
@@ -111,6 +122,7 @@ void apply_pwm(MotorPWM pwm) {
         PWM1_ENABLE_R |= 0b00000100;
     }
 
+    // Send pulses to the right motor
     if (pwm.right <= 0) {
         PWM1_ENABLE_R &= ~0b00001000;
     } else {
