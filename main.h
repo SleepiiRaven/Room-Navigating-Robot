@@ -33,17 +33,17 @@ typedef struct {
 } Acceleration;
 
 typedef struct {
+    uint32_t left;
+    uint32_t right;
+} WheelCounters;
+
+typedef struct {
     int left_us_cm;
     int right_us_cm;
     int heading;
     WheelCounters counters;
     Acceleration acceleration;
 } SensorReadings;
-
-typedef struct {
-    uint32_t left;
-    uint32_t right;
-} WheelCounters;
 
 typedef struct {
     int left;
