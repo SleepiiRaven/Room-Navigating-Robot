@@ -30,6 +30,19 @@
 static volatile uint32_t left_counter_ticks = 0;
 static volatile uint32_t right_counter_ticks = 0;
 
+bool wait_for_i2c(void) {
+    int timeout = 10000;
+
+    while (I2C0_MCS_R & 0b00000001) {
+        if (--timeout <= 0) {
+            UARTprintf("I2C timeout!\n");
+            return false;
+        }
+    }
+
+    return true;
+}
+
 void sensors_init(void) {
     const uint32_t i2c_frequency_hz = 100000;
 
@@ -120,13 +133,13 @@ void sensors_init(void) {
         I2C0_MCS_R = 0b00000011;
 
         DelayMicroS(10);
-        while (I2C0_MCS_R & 0b00000001);
+        if (!wait_for_i2c()) return;
 
         if (I2C0_MCS_R & 0b00000010) {
             if (!(I2C0_MCS_R & 0b00010000)) {
                 I2C0_MCS_R = 0b00000100;
                 DelayMicroS(10);
-                while (I2C0_MCS_R & 0b00000001);
+                if (!wait_for_i2c()) return;
             }
 
             UARTprintf("Sensor initialization failed.\n");
@@ -137,7 +150,7 @@ void sensors_init(void) {
         I2C0_MCS_R = 0b00000101;
 
         DelayMicroS(10);
-        while (I2C0_MCS_R & 0b00000001);
+        if (!wait_for_i2c()) return;
 
         if (I2C0_MCS_R & 0b00000010) {
             UARTprintf("Sensor initialization failed.\n");
@@ -217,7 +230,7 @@ int read_compass(void) {
     I2C0_MCS_R = 0b00000111;
 
     DelayMicroS(10);
-    while (I2C0_MCS_R & 0b00000001);
+    if (!wait_for_i2c()) return -1;
 
     if (I2C0_MCS_R & 0b00000010) {
         UARTprintf("Compass I2C status: %u\n", I2C0_MCS_R);
@@ -233,14 +246,14 @@ int read_compass(void) {
         else I2C0_MCS_R = 0b00001001;  // Continue and acknowledge.
         
         DelayMicroS(10);
-        while (I2C0_MCS_R & 0b00000001);
+        if (!wait_for_i2c()) return -1;
 
         if (I2C0_MCS_R & 0b00000010) {
             // Stop unless another master has taken control of the bus.
             if (!(I2C0_MCS_R & 0b00010000)) {
                 I2C0_MCS_R = 0b00000100;
                 DelayMicroS(10);
-                while (I2C0_MCS_R & 0b00000001);
+                if (!wait_for_i2c()) return -1;
             }
 
             return -1;
@@ -275,7 +288,7 @@ Acceleration read_accelerometer(void) {
     I2C0_MCS_R = 0b00000111;
 
     DelayMicroS(10);
-    while (I2C0_MCS_R & 0b00000001);
+    if (!wait_for_i2c()) return result;
 
     if (I2C0_MCS_R & 0b00000010)
         return result;
@@ -292,14 +305,14 @@ Acceleration read_accelerometer(void) {
             I2C0_MCS_R = 0b00001001;  // Continue and acknowledge.
 
         DelayMicroS(10);
-        while (I2C0_MCS_R & 0b00000001);
+        if (!wait_for_i2c()) return result;
 
         if (I2C0_MCS_R & 0b00000010) {
             // Stop unless another master has taken control of the bus.
             if (!(I2C0_MCS_R & 0b00010000)) {
                 I2C0_MCS_R = 0b00000100;
                 DelayMicroS(10);
-                while (I2C0_MCS_R & 0b00000001);
+                if (!wait_for_i2c()) return result;
             }
 
             return result;

@@ -78,17 +78,29 @@ void loop(void) {
 
     if (heading < 0) {
         UARTprintf("Compass: read failed\n");
+        led_off(BLUE_LED);
+        led_on(GREEN_LED | RED_LED);
+        return;
     }
 
     if (!acceleration.valid) {
         UARTprintf("Accelerometer: read failed\n");
+        led_off(BLUE_LED);
+        led_on(GREEN_LED | RED_LED);
+        return;
     }
 
     if (left_cm < 0) {
         UARTprintf("Left ultrasonic: timeout\n");
+        led_off(BLUE_LED);
+        led_on(GREEN_LED | RED_LED);
+        return;
     }
     if (right_cm < 0) {
         UARTprintf("Right ultrasonic: timeout\n");
+        led_off(BLUE_LED);
+        led_on(GREEN_LED | RED_LED);
+        return;
     }
 
     SensorReadings sensors = {
