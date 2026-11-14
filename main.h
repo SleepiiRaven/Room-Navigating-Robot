@@ -25,6 +25,20 @@
 #define CLOCK_TICKS_PER_MICROSECOND 16
 #define MICROSECONDS_PER_SECOND 1000000
 
+// These here are motor speeds
+// (determined by the length of time current is sent to a motor during a single pulse)
+#define PWM_MIN 6400  // minimum motor speed
+#define PWM_MAX 12800 // maximum motor speed
+#define PWM_STEP 1600 // incremental motor speed step
+
+#define RED_LED 0b00000010
+#define BLUE_LED 0b00000100
+#define GREEN_LED 0b00001000
+
+void led_on(uint8_t color);
+
+void led_off(uint8_t color);
+
 typedef struct {
     float x;
     float y;
@@ -58,15 +72,17 @@ int i_sin(int angle);
 int i_cos(int angle);
 void EnableInterrupts(void);
 
-int current_heading;
-
 void apply_pwm(MotorPWM pwm);
 MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target);
 int read_ultrasonic(int mod);
 int read_compass(void);
 Acceleration read_accelerometer(void);
 WheelCounters read_counters(void);
-MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm);
+MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading);
+
+void GPIOPortA_Handler(void);
+void motors_init(void);
+void sensors_init(void);
 
 // Ports used:
 // - A

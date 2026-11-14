@@ -27,6 +27,9 @@
 #define LEFT_TRIG 0b00000100
 #define LEFT_ECHO 0b01000000
 
+static volatile uint32_t left_counter_ticks = 0;
+static volatile uint32_t right_counter_ticks = 0;
+
 void sensors_init(void) {
     const uint32_t i2c_frequency_hz = 100000;
 
@@ -111,8 +114,6 @@ void sensors_init(void) {
     // Allow the sensors to finish powering up.
     DelayMicroS(10000);
 
-    // Each configuration row contains address, register, and value.
-    // These reproduce the settings from your original initialization.
     for (i = 0; i < 9; i++) {
         I2C0_MSA_R = configuration[i][0];
         I2C0_MDR_R = configuration[i][1];
@@ -331,9 +332,6 @@ WheelCounters read_counters(void) {
 
     return counters;
 }
-
-static volatile uint32_t left_counter_ticks = 0;
-static volatile uint32_t right_counter_ticks = 0;
 
 void GPIOPortA_Handler(void) {
     uint32_t pending = GPIO_PORTA_MIS_R & 0b00001100;

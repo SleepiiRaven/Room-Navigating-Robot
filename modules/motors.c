@@ -19,29 +19,25 @@
 
 #include "main.h"
 
-// These here are motor speeds
-// (determined by the length of time current is sent to a motor during a single pulse)
-#define PWM_MIN 6400  // minimum motor speed
-#define PWM_MAX 12800 // maximum motor speed
-#define PWM_STEP 1600 // incremental motor speed step
-
 void motors_init() {
     // ==== ENABLE PWM ====
-
-    SYSCTL_RCGCPWM_R |= 0b00000010;
+    SYSCTL_RCGCGPIO_R |= 0b00001001;
+    SYSCTL_RCGCPWM_R |= 0b00000011;
 
     // Wait until both peripherals are ready.
-    while ((SYSCTL_PRGPIO_R & 0b00000001) == 0) {}
-    while ((SYSCTL_PRPWM_R & 0b00000010) == 0) {}
+    while ((SYSCTL_PRGPIO_R & 0b00001001) != 0b00001001) {}
+    while ((SYSCTL_PRPWM_R & 0b00000011) != 0b00000011) {}
 
     // Use the system clock directly for PWM, without a divider.
     SYSCTL_RCC_R &= ~0b00000000000100000000000000000000;
 
     // Disable PWM outputs 2 and 3 during setup.
     PWM1_ENABLE_R &= ~0b00001100;
+    PWM0_ENABLE_R &= ~0b11000000;
 
     // Stop generator 1 and select count-down mode.
     PWM1_1_CTL_R = 0;
+    PWM0_3_CTL_R = 0;
 
     // Disable analog mode and enable alternate functions on PA6 and PA7.
     GPIO_PORTA_AMSEL_R &= ~0b11000000;
@@ -49,8 +45,8 @@ void motors_init() {
 
     // Select M1PWM2 for PA6 and M1PWM3 for PA7.
     GPIO_PORTA_PCTL_R =
-        (GPIO_PORTA_PCTL_R & ~0b11111111000000000000000000000000)
-        | 0b01010101000000000000000000000000;
+        (GPIO_PORTA_PCTL_R & ~0xFF000000u)
+        | 0x55000000u;
 
     // Set PA6 and PA7 as digital outputs.
     GPIO_PORTA_DIR_R |= 0b11000000;
@@ -69,11 +65,36 @@ void motors_init() {
     PWM1_1_LOAD_R = 15999;
 
     // Set initial pulse widths to one clock tick.
-    PWM1_1_CMPA_R = 15998;
-    PWM1_1_CMPB_R = 15998;
+    PWM1_1_CMPA_R = 15999;
+    PWM1_1_CMPB_R = 15999;
 
-    // Start generator 1. Outputs stay disabled until motor_pwm_write().
     PWM1_1_CTL_R |= 0b00000001;
+
+    GPIO_PORTD_LOCK_R = GPIO_LOCK_KEY;
+    GPIO_PORTD_CR_R |= 0b00000001;
+
+    GPIO_PORTD_AMSEL_R &= ~0b00000011;
+    GPIO_PORTD_AFSEL_R |= 0b00000011;
+
+    GPIO_PORTD_PCTL_R =
+        (GPIO_PORTD_PCTL_R & ~0x000000FFu)
+        | 0x00000044u;
+
+    GPIO_PORTD_DIR_R |= 0b00000011;
+    GPIO_PORTD_DEN_R |= 0b00000011;
+
+    GPIO_PORTD_LOCK_R = 0;
+
+    PWM0_INVERT_R &= ~0b11000000;
+
+    PWM0_3_GENA_R = 0b0000000010001100;
+    PWM0_3_GENB_R = 0b0000100000001100;
+
+    PWM0_3_LOAD_R = 15999;
+    PWM0_3_CMPA_R = 15999;
+    PWM0_3_CMPB_R = 15999;
+
+    PWM0_3_CTL_R |= 0b00000001;
 }
 
 // Incrementally configures the forward speed of a single motor
@@ -108,27 +129,48 @@ MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target) {
     return result;
 }
 
+void apply_motor_pwm(int pwm, int motor) {
+    if (motor == 0) {
+        PWM1_ENABLE_R &= ~0b00001100;
+
+        if (pwm == 0) return;
+
+        int magnitude = (pwm < 0) ? -pwm : pwm;
+
+        if (magnitude < PWM_MIN) magnitude = PWM_MIN;
+        if (magnitude > 15999) magnitude = 15999;
+
+        if (pwm > 0) {
+            PWM1_1_CMPA_R = 15999 - magnitude;
+            PWM1_ENABLE_R |= 0b00000100;
+        } else {
+            PWM1_1_CMPB_R = 15999 - magnitude;
+            PWM1_ENABLE_R |= 0b00001000;
+        }
+
+    } else if (motor == 1) {
+        PWM0_ENABLE_R &= ~0b11000000;
+
+        if (pwm == 0) return;
+
+        int magnitude = (pwm < 0) ? -pwm : pwm;
+
+        if (magnitude < PWM_MIN) magnitude = PWM_MIN;
+        if (magnitude > 15999) magnitude = 15999;
+
+        if (pwm > 0) {
+            PWM0_3_CMPA_R = 15999 - magnitude;
+            PWM0_ENABLE_R |= 0b01000000;
+        } else {
+            PWM0_3_CMPB_R = 15999 - magnitude;
+            PWM0_ENABLE_R |= 0b10000000;
+        }
+    }
+}
+
 // Sends the pulses to the motors, based on the configured speed
 // (configured speeds are stored in the MotorPWM struct)
 void apply_pwm(MotorPWM pwm) {
-
-    // Send pulses to the left motor
-    if (pwm.left <= 0) {
-        PWM1_ENABLE_R &= ~0b00000100;
-    } else {
-        if (pwm.left >= 16000) pwm.left = 15999;
-
-        PWM1_1_CMPA_R = 15999 - pwm.left;
-        PWM1_ENABLE_R |= 0b00000100;
-    }
-
-    // Send pulses to the right motor
-    if (pwm.right <= 0) {
-        PWM1_ENABLE_R &= ~0b00001000;
-    } else {
-        if (pwm.right >= 16000) pwm.right = 15999;
-
-        PWM1_1_CMPB_R = 15999 - pwm.right;
-        PWM1_ENABLE_R |= 0b00001000;
-    }
+    apply_motor_pwm(pwm.left, 0);
+    apply_motor_pwm(pwm.right, 1);
 }
