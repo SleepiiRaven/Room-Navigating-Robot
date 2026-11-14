@@ -1,47 +1,19 @@
 #include "main.h"
 
 MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading) {
-    MotorPWM result;
+    MotorPWM result = {PWM_MAX, PWM_MAX};
 
-    UARTprintf("Current heading: %d\nInitial heading (target): %d\n", sensors->heading, initial_heading);
+    int error = (sensors->heading - initial_heading + 540) % 360 - 180;
+    int correction = abs(error) * 80;
 
-    int left_difference = sensors->heading - initial_heading;
-    int right_difference = initial_heading - sensors->heading;
-
-    if (left_difference < 0) {
-        left_difference += 360;
+    if (correction > PWM_MAX - PWM_MIN) {
+        correction = PWM_MAX - PWM_MIN;
     }
 
-    if (right_difference < 0) {
-        right_difference += 360;
-    }
-
-    if (left_difference > 15 && right_difference > 15) {
-        if (left_difference < right_difference) {
-            // Turn left
-            result.left = PWM_MIN;
-            result.right = PWM_MAX;
-
-            UARTprintf("Turning Left!\n");
-            led_off(GREEN_LED | BLUE_LED);
-            led_on(RED_LED);
-        } else {
-            // Turn right
-            result.left = PWM_MAX;
-            result.right = PWM_MIN;
-
-            UARTprintf("Turning Right!\n");
-            led_off(RED_LED | BLUE_LED);
-            led_on(GREEN_LED);
-        }
-    } else {
-        // Continue forward
-        result.left = PWM_MAX;
-        result.right = PWM_MAX;
-
-        UARTprintf("Continuing forward!\n");
-        led_off(RED_LED | GREEN_LED);
-        led_on(BLUE_LED);
+    if (error > 3) {
+        result.left = PWM_MAX - correction;
+    } else if (error < -3) {
+        result.right = PWM_MAX - correction;
     }
 
     return result;

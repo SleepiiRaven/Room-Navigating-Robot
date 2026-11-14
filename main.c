@@ -27,8 +27,9 @@ void init(void) {
     MAP_FPULazyStackingEnable();
     ConfigureUART(115200, SYS_CLOCK_RATE);
 
-    UARTprintf("==== COMP 462 Final Project Software Started ====\n");
-    UARTprintf("      by Morgan McMurray and Emma Schwartz. \n");
+    UARTprintf("     ==== COMP 462 Final Project Software Started ====     \n");
+    UARTprintf("           by Morgan McMurray and Emma Schwartz.           \n");
+    UARTprintf("To start, press and hold both buttons while the LED blinks.\n");
 
     // Enable clock for used ports
     SYSCTL_RCGCGPIO_R |= PORTS_USED;
@@ -47,15 +48,31 @@ void init(void) {
     GPIO_PORTF_PUR_R |= 0b00010001;
     GPIO_PORTF_DEN_R |= 0b00011111;
 
+    led_off(BLUE_LED);
+    led_on(GREEN_LED | RED_LED);
+
     motors_init();
+
+    DelayMS(2000);
+
     sensors_init();
 }
 
 void wait_for_buttons(void) {
     int held_ms = 0;
+    int on = 0;
 
     while (held_ms < 500) {
         DelayMicroS(1000);
+
+        on++;
+
+        if (on % 1000 < 500) {
+            led_off(GREEN_LED | RED_LED | BLUE_LED);
+        } else {
+            led_off(GREEN_LED | RED_LED);
+            led_on(BLUE_LED);
+        }
 
         if ((GPIO_PORTF_DATA_R & 0b00010001) == 0)
             held_ms++;
@@ -66,7 +83,7 @@ void wait_for_buttons(void) {
     UARTprintf("Startup complete!\n");
 }
 
-void loop(void) {
+int loop(void) {
     int heading = read_compass();
     Acceleration acceleration = read_accelerometer();
     WheelCounters counters = read_counters();
@@ -78,29 +95,29 @@ void loop(void) {
 
     if (heading < 0) {
         UARTprintf("Compass: read failed\n");
-        led_off(BLUE_LED);
-        led_on(GREEN_LED | RED_LED);
-        return;
+        led_off(GREEN_LED | BLUE_LED);
+        led_on(RED_LED);
+        return -1;
     }
 
     if (!acceleration.valid) {
         UARTprintf("Accelerometer: read failed\n");
-        led_off(BLUE_LED);
-        led_on(GREEN_LED | RED_LED);
-        return;
+        led_off(GREEN_LED | BLUE_LED);
+        led_on(RED_LED);
+        return -1;
     }
 
     if (left_cm < 0) {
         UARTprintf("Left ultrasonic: timeout\n");
-        led_off(BLUE_LED);
-        led_on(GREEN_LED | RED_LED);
-        return;
+        led_off(GREEN_LED | BLUE_LED);
+        led_on(RED_LED);
+        return -1;
     }
     if (right_cm < 0) {
         UARTprintf("Right ultrasonic: timeout\n");
-        led_off(BLUE_LED);
-        led_on(GREEN_LED | RED_LED);
-        return;
+        led_off(GREEN_LED | BLUE_LED);
+        led_on(RED_LED);
+        return -1;
     }
 
     SensorReadings sensors = {
@@ -120,6 +137,8 @@ void loop(void) {
     apply_pwm(current_pwm);
 
     DelayMS(30);
+
+    return 0;
 }
 
 
@@ -128,10 +147,14 @@ int main(void) {
 
     wait_for_buttons();
 
+    led_off(GREEN_LED | RED_LED | BLUE_LED);
+
     initial_heading = read_compass();
 
     while (true) {
-        loop();
+        if (loop() == -1) {
+            break;
+        }
     }
 }
 
