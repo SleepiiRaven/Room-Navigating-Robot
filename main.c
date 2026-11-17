@@ -59,6 +59,8 @@ void init(void) {
 }
 
 void wait_for_buttons(void) {
+    UARTprintf("Waiting for buttons...\n");
+
     int held_ms = 0;
     int on = 0;
 
@@ -80,7 +82,11 @@ void wait_for_buttons(void) {
             held_ms = 0;
     }
 
-    UARTprintf("Startup complete!\n");
+    while ((GPIO_PORTF_DATA_R & 0b00010001) != 0b00010001) {
+        DelayMicroS(1000);
+    }
+
+    UARTprintf("Both buttons pressed!\n");
 }
 
 int loop(void) {
@@ -132,7 +138,18 @@ int loop(void) {
 
     current_pwm = move_towards_pwm(current_pwm, target_pwm);
 
-    UARTprintf("======\nPWM:\n- L: %d\n- R: %d\n======\n", current_pwm.left, current_pwm.right);
+    // Debug messages
+    UARTprintf("======\nPWM:\n- L: %d\n- R: %d\nTarget PWM:\n- L: %d\n- R: %d\nUltrasonic (cm):\n- L: %d\n- R: %d\nHeading: %d\nCounters:\n- L: %d\n- R: %d\n======\n",
+        current_pwm.left,
+        current_pwm.right,
+        target_pwm.left,
+        target_pwm.right,
+        left_cm,
+        right_cm,
+        heading,
+        counters.left,
+        counters.right
+    );
 
     apply_pwm(current_pwm);
 
@@ -140,10 +157,20 @@ int loop(void) {
 
     return 0;
 }
-
-
 int main(void) {
     init();
+
+    wait_for_buttons();
+
+    led_on(GREEN_LED | BLUE_LED | RED_LED);
+
+    if (!calibrate_compass()) {
+        return 0;
+    }
+
+    apply_pwm((MotorPWM){0, 0});
+
+    current_pwm = (MotorPWM){0, 0};
 
     wait_for_buttons();
 

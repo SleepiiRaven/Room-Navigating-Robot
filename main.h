@@ -79,6 +79,7 @@ int read_compass(void);
 Acceleration read_accelerometer(void);
 WheelCounters read_counters(void);
 MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading);
+bool calibrate_compass(void);
 
 void GPIOPortA_Handler(void);
 void motors_init(void);

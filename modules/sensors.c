@@ -210,70 +210,132 @@ int read_ultrasonic(int mod) {
     return distance;
 }
 
-static const int COMPASS_X_OFFSET = -77;
-static const int COMPASS_Y_OFFSET = -328;
+static int COMPASS_X_OFFSET = 0;
+static int COMPASS_Y_OFFSET = 0;
 
 static const int ACCEL_X_OFFSET = -1200;
 static const int ACCEL_Y_OFFSET = -700;
 static const int ACCEL_Z_OFFSET = -2800;
 static const float ACCEL_COUNTS_PER_M_S2 = 1734.0f;
 
-int read_compass(void) {
+bool read_compass_raw(int16_t *x, int16_t *y) {
     uint8_t data[6];
-    int i;
-    int16_t x, y;
-    int heading;
 
-    // Select the compass's first data register.
     I2C0_MSA_R = 0b00111100;
     I2C0_MDR_R = 0b00000011;
     I2C0_MCS_R = 0b00000111;
 
     DelayMicroS(10);
-    if (!wait_for_i2c()) return -1;
 
-    if (I2C0_MCS_R & 0b00000010) {
-        UARTprintf("Compass I2C status: %u\n", I2C0_MCS_R);
-        return -1;
-    }
+    if (!wait_for_i2c()) return false;
+    if (I2C0_MCS_R & 0b00000010) return false;
 
-    // Switch to reading from the compass.
     I2C0_MSA_R = 0b00111101;
 
-    for (i = 0; i < 6; i++) {
-        if (i == 0) I2C0_MCS_R = 0b00001011;  // Start and acknowledge.
-        else if (i == 5) I2C0_MCS_R = 0b00000101;  // Read final byte and stop.
-        else I2C0_MCS_R = 0b00001001;  // Continue and acknowledge.
-        
+    for (int i = 0; i < 6; i++) {
+        if (i == 0)
+            I2C0_MCS_R = 0b00001011;
+        else if (i == 5)
+            I2C0_MCS_R = 0b00000101;
+        else
+            I2C0_MCS_R = 0b00001001;
+
         DelayMicroS(10);
-        if (!wait_for_i2c()) return -1;
+
+        if (!wait_for_i2c()) return false;
 
         if (I2C0_MCS_R & 0b00000010) {
-            // Stop unless another master has taken control of the bus.
             if (!(I2C0_MCS_R & 0b00010000)) {
                 I2C0_MCS_R = 0b00000100;
-                DelayMicroS(10);
-                if (!wait_for_i2c()) return -1;
+                wait_for_i2c();
             }
 
-            return -1;
+            return false;
         }
 
         data[i] = I2C0_MDR_R;
     }
 
-    // Data order is X high/low, Z high/low, Y high/low.
-    x = (int16_t)((data[0] << 8) | data[1]);
-    y = (int16_t)((data[4] << 8) | data[5]);
+    *x = (int16_t)((data[0] << 8) | data[1]);
+    *y = (int16_t)((data[4] << 8) | data[5]);
 
-    // Apply calibration and calculate the heading.
-    heading = i_atan2(
-        y - COMPASS_Y_OFFSET,
-        x - COMPASS_X_OFFSET
+    return true;
+}
+
+int read_compass(void) {
+    int16_t x, y;
+
+    if (!read_compass_raw(&x, &y))
+        return -1;
+
+    int heading = i_atan2(
+        x - COMPASS_X_OFFSET,
+        y - COMPASS_Y_OFFSET
     ) % 360;
 
-    // Keep the result between 0 and 359 degrees.
     return heading < 0 ? heading + 360 : heading;
+}
+
+bool calibrate_compass(void) {
+    int16_t x, y;
+
+    int x_min = 32767;
+    int x_max = -32768;
+    int y_min = 32767;
+    int y_max = -32768;
+
+    int samples = 0;
+
+    UARTprintf("==== COMPASS CALIBRATION ====\n");
+    UARTprintf("Rotating robot...\n");
+
+    apply_pwm((MotorPWM){-PWM_MIN, PWM_MIN});
+
+    for (int i = 0; i < 50; i++) {
+        if (read_compass_raw(&x, &y)) {
+            if (x < x_min) x_min = x;
+            if (x > x_max) x_max = x;
+
+            if (y < y_min) y_min = y;
+            if (y > y_max) y_max = y;
+
+            samples++;
+        }
+
+        DelayMS(100);
+    }
+
+    apply_pwm((MotorPWM){0, 0});
+
+    UARTprintf("Samples: %d / 300\n", samples);
+    UARTprintf("X min: %d, max: %d\n", x_min, x_max);
+    UARTprintf("Y min: %d, max: %d\n", y_min, y_max);
+
+    if (samples < 40) {
+        UARTprintf("Calibration failed: Not enough successful readings.\n");
+        return false;
+    }
+
+    if (x_max <= x_min) {
+        UARTprintf("Calibration failed: X values aren't changing.\n");
+        return false;
+    }
+
+    if (y_max <= y_min) {
+        UARTprintf("Calibration failed: Y values aren't changing.\n");
+        return false;
+    }
+
+    COMPASS_X_OFFSET = (x_min + x_max) / 2;
+    COMPASS_Y_OFFSET = (y_min + y_max) / 2;
+
+    UARTprintf("Calibration complete!\n");
+    UARTprintf("X range: %d to %d\n", x_min, x_max);
+    UARTprintf("Y range: %d to %d\n", y_min, y_max);
+    UARTprintf("X offset: %d\n", COMPASS_X_OFFSET);
+    UARTprintf("Y offset: %d\n", COMPASS_Y_OFFSET);
+
+    return true;
 }
 
 Acceleration read_accelerometer(void) {
@@ -325,8 +387,6 @@ Acceleration read_accelerometer(void) {
     x = (int16_t)((data[1] << 8) | data[0]);
     y = (int16_t)((data[3] << 8) | data[2]);
     z = (int16_t)((data[5] << 8) | data[4]);
-
-    UARTprintf("Raw accel: X=%d Y=%d Z=%d\n", x, y, z);
 
     // Apply calibration and convert to m/s².
     result.x = (x - ACCEL_X_OFFSET) / ACCEL_COUNTS_PER_M_S2;
