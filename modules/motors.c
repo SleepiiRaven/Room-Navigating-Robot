@@ -129,6 +129,8 @@ MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target) {
     return result;
 }
 
+// pwm = frequency of current activation/deactivation; motor = 0 for left, 1 for right
+// Scales inputted PWM to a frequency the TIVA's PWM module can handle
 void apply_motor_pwm(int pwm, int motor) {
     if (motor == 0) {
         PWM1_ENABLE_R &= ~0b00001100;
