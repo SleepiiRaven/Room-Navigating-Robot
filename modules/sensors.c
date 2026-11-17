@@ -30,17 +30,15 @@
 static volatile uint32_t left_counter_ticks = 0;
 static volatile uint32_t right_counter_ticks = 0;
 
-bool wait_for_i2c(void) {
+static void wait_for_i2c(void) {
     int timeout = 10000;
 
     while (I2C0_MCS_R & 0b00000001) {
         if (--timeout <= 0) {
-            UARTprintf("I2C timeout!\n");
-            return false;
+            fatal_error("I2C timeout");
         }
     }
 
-    return true;
 }
 
 void sensors_init(void) {
@@ -133,28 +131,20 @@ void sensors_init(void) {
         I2C0_MCS_R = 0b00000011;
 
         DelayMicroS(10);
-        if (!wait_for_i2c()) return;
+        wait_for_i2c();
 
         if (I2C0_MCS_R & 0b00000010) {
-            if (!(I2C0_MCS_R & 0b00010000)) {
-                I2C0_MCS_R = 0b00000100;
-                DelayMicroS(10);
-                if (!wait_for_i2c()) return;
-            }
-
-            UARTprintf("Sensor initialization failed.\n");
-            return;
+            fatal_error("Sensor initialization failed");
         }
 
         I2C0_MDR_R = configuration[i][2];
         I2C0_MCS_R = 0b00000101;
 
         DelayMicroS(10);
-        if (!wait_for_i2c()) return;
+        wait_for_i2c();
 
         if (I2C0_MCS_R & 0b00000010) {
-            UARTprintf("Sensor initialization failed.\n");
-            return;
+            fatal_error("Sensor initialization failed");
         }
     }
 
@@ -163,50 +153,40 @@ void sensors_init(void) {
 }
 
 int read_ultrasonic(int mod) {
-    if (mod > 1 || mod < 0) {
-        return -1;
+    int remaining = 29990;
+    int duration = 0;
+    int distance = -1;
+
+    if (mod < 0 || mod > 1) {
+        fatal_error("Ultrasonic: invalid sensor number");
     }
 
     uint8_t trig_pin = LEFT_TRIG << mod;
     uint8_t echo_pin = LEFT_ECHO << mod;
-    
+
     GPIO_PORTD_DATA_R |= trig_pin;
-
     DelayMicroS(10);
-
     GPIO_PORTD_DATA_R &= ~trig_pin;
 
-    // Wait for ECHO to go HIGH
-    int timeout = 30000;
-
-    while (!(GPIO_PORTD_DATA_R & echo_pin)) {
+    while (!(GPIO_PORTD_DATA_R & echo_pin) && remaining > 0) {
         DelayMicroS(1);
-
-        if (timeout <= 0) {
-            // Echo never arrived
-            UARTprintf("Timeout: Ultrasonic sensor never returned an echo.\n");
-            return -1;
-        }
-
-        timeout -= 1;
+        remaining--;
     }
 
-    // Measure ECHO HIGH duration
-    int duration = 0;
-    timeout = 30000;
-
-    while (GPIO_PORTD_DATA_R & echo_pin) {
+    while ((GPIO_PORTD_DATA_R & echo_pin) && remaining > 0) {
         DelayMicroS(1);
         duration++;
-
-        if (--timeout <= 0) {
-            // Echo stayed HIGH too long, object is too far away.
-            return -1;
-        }
+        remaining--;
     }
 
-    int distance = (duration * 343) / 20000;
+    if (remaining > 0) {
+        distance = (duration * 343) / 20000;
+        DelayMicroS(remaining);
+    }
 
+    if (distance < 0) {
+        fatal_error(mod == 0 ? "Left ultrasonic: timeout" : "Right ultrasonic: timeout");
+    }
     return distance;
 }
 
@@ -227,8 +207,8 @@ bool read_compass_raw(int16_t *x, int16_t *y) {
 
     DelayMicroS(10);
 
-    if (!wait_for_i2c()) return false;
-    if (I2C0_MCS_R & 0b00000010) return false;
+    wait_for_i2c();
+    if (I2C0_MCS_R & 0b00000010) fatal_error("Compass: read failed");
 
     I2C0_MSA_R = 0b00111101;
 
@@ -242,15 +222,10 @@ bool read_compass_raw(int16_t *x, int16_t *y) {
 
         DelayMicroS(10);
 
-        if (!wait_for_i2c()) return false;
+        wait_for_i2c();
 
         if (I2C0_MCS_R & 0b00000010) {
-            if (!(I2C0_MCS_R & 0b00010000)) {
-                I2C0_MCS_R = 0b00000100;
-                wait_for_i2c();
-            }
-
-            return false;
+            fatal_error("Compass: read failed");
         }
 
         data[i] = I2C0_MDR_R;
@@ -300,6 +275,8 @@ bool calibrate_compass(void) {
             if (y > y_max) y_max = y;
 
             samples++;
+        } else {
+            fatal_error("Compass calibration: read failed");
         }
 
         DelayMS(100);
@@ -312,18 +289,15 @@ bool calibrate_compass(void) {
     UARTprintf("Y min: %d, max: %d\n", y_min, y_max);
 
     if (samples < 40) {
-        UARTprintf("Calibration failed: Not enough successful readings.\n");
-        return false;
+        fatal_error("Calibration failed: Not enough successful readings");
     }
 
     if (x_max <= x_min) {
-        UARTprintf("Calibration failed: X values aren't changing.\n");
-        return false;
+        fatal_error("Calibration failed: X values aren't changing");
     }
 
     if (y_max <= y_min) {
-        UARTprintf("Calibration failed: Y values aren't changing.\n");
-        return false;
+        fatal_error("Calibration failed: Y values aren't changing");
     }
 
     COMPASS_X_OFFSET = (x_min + x_max) / 2;
@@ -350,10 +324,10 @@ Acceleration read_accelerometer(void) {
     I2C0_MCS_R = 0b00000111;
 
     DelayMicroS(10);
-    if (!wait_for_i2c()) return result;
+    wait_for_i2c();
 
     if (I2C0_MCS_R & 0b00000010)
-        return result;
+        fatal_error("Accelerometer: read failed");
 
     // Switch to reading from the accelerometer.
     I2C0_MSA_R = 0b00110011;
@@ -367,17 +341,10 @@ Acceleration read_accelerometer(void) {
             I2C0_MCS_R = 0b00001001;  // Continue and acknowledge.
 
         DelayMicroS(10);
-        if (!wait_for_i2c()) return result;
+        wait_for_i2c();
 
         if (I2C0_MCS_R & 0b00000010) {
-            // Stop unless another master has taken control of the bus.
-            if (!(I2C0_MCS_R & 0b00010000)) {
-                I2C0_MCS_R = 0b00000100;
-                DelayMicroS(10);
-                if (!wait_for_i2c()) return result;
-            }
-
-            return result;
+            fatal_error("Accelerometer: read failed");
         }
 
         data[i] = I2C0_MDR_R;

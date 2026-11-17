@@ -89,41 +89,29 @@ void wait_for_buttons(void) {
     UARTprintf("Both buttons pressed!\n");
 }
 
-int loop(void) {
+void loop(void) {
+    // 30 ms
+    int left_cm = read_ultrasonic(0);
+    if (left_cm < 0) {
+        fatal_error("Left ultrasonic: timeout");
+    }
+
+    // Basically 0 ms
     int heading = read_compass();
+    if (heading < 0) {
+        fatal_error("Compass: read failed");
+    }
     Acceleration acceleration = read_accelerometer();
+    if (!acceleration.valid) {
+        fatal_error("Accelerometer: read failed");
+    }
     WheelCounters counters = read_counters();
 
-    int left_cm = read_ultrasonic(0);
-    DelayMS(30);
-
+    // 30 ms
     int right_cm = read_ultrasonic(1);
 
-    if (heading < 0) {
-        UARTprintf("Compass: read failed\n");
-        led_off(GREEN_LED | BLUE_LED);
-        led_on(RED_LED);
-        return -1;
-    }
-
-    if (!acceleration.valid) {
-        UARTprintf("Accelerometer: read failed\n");
-        led_off(GREEN_LED | BLUE_LED);
-        led_on(RED_LED);
-        return -1;
-    }
-
-    if (left_cm < 0) {
-        UARTprintf("Left ultrasonic: timeout\n");
-        led_off(GREEN_LED | BLUE_LED);
-        led_on(RED_LED);
-        return -1;
-    }
     if (right_cm < 0) {
-        UARTprintf("Right ultrasonic: timeout\n");
-        led_off(GREEN_LED | BLUE_LED);
-        led_on(RED_LED);
-        return -1;
+        fatal_error("Right ultrasonic: timeout");
     }
 
     SensorReadings sensors = {
@@ -134,6 +122,7 @@ int loop(void) {
         .acceleration = acceleration
     };
 
+    // Calculating PWM...
     MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm, initial_heading);
 
     current_pwm = move_towards_pwm(current_pwm, target_pwm);
@@ -153,9 +142,6 @@ int loop(void) {
 
     apply_pwm(current_pwm);
 
-    DelayMS(30);
-
-    return 0;
 }
 int main(void) {
     init();
@@ -165,7 +151,7 @@ int main(void) {
     led_on(GREEN_LED | BLUE_LED | RED_LED);
 
     if (!calibrate_compass()) {
-        return 0;
+        fatal_error("Compass calibration failed");
     }
 
     apply_pwm((MotorPWM){0, 0});
@@ -177,11 +163,12 @@ int main(void) {
     led_off(GREEN_LED | RED_LED | BLUE_LED);
 
     initial_heading = read_compass();
+    if (initial_heading < 0) {
+        fatal_error("Compass: initial heading read failed");
+    }
 
     while (true) {
-        if (loop() == -1) {
-            break;
-        }
+        loop();
     }
 }
 

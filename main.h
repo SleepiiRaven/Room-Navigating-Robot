@@ -39,6 +39,9 @@ void led_on(uint8_t color);
 
 void led_off(uint8_t color);
 
+// Stops the robot and reports the error until a hardware reset.
+void fatal_error(const char *message) __attribute__((noreturn));
+
 typedef struct {
     float x;
     float y;
