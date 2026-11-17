@@ -1,7 +1,7 @@
 // VS Code's built-in JavaScript launcher runs this wrapper; the firmware runs on the Tiva.
 const { spawnSync } = require('node:child_process');
 const { join, resolve } = require('node:path');
-const { existsSync, readdirSync } = require('node:fs');
+const { appendFileSync, existsSync, readdirSync } = require('node:fs');
 
 const project = resolve(__dirname, '..');
 const ccs = '/Applications/ti/ccs2101/ccs';
@@ -45,10 +45,13 @@ function openSerial() {
         console.error('TIVA_SERIAL_BAUD must be a positive baud rate, such as 115200.');
         process.exit(1);
     }
+    const logPath = join(project, 'log.txt');
+    appendFileSync(logPath, `\n===== Serial session ${new Date().toISOString()} | ${port} | ${baud} baud =====\n`);
     console.log(`Opening serial output: ${port} at ${baud} baud.`);
+    console.log(`Saving serial output to ${logPath} (appending; previous runs are kept).`);
     console.log('Before running again, exit screen: Ctrl+A, then K, then Y.');
     console.log('Press RESET on the board after screen opens to see startup messages again.');
-    execute('/usr/bin/screen', ['-S', 'tiva-serial', port, baud], project);
+    execute('/usr/bin/screen', ['-c', join(__dirname, 'serial.screenrc'), '-L', '-S', 'tiva-serial', port, baud], project);
 }
 
 if (mode !== 'serial' && !existsSync(join(ccs, 'utils/bin/gmake'))) {

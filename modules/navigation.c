@@ -20,7 +20,7 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int 
     // d is the derivative part
     const float kp = 10.0f;
     const float ki = 0.1f;
-    const float kd = 0.5f;
+    const float kd = 5.0f;
 
     MotorPWM result = {PWM_MAX, PWM_MAX};
 
@@ -29,7 +29,7 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int 
     }
 
     // Shortest **SIGNED** angle between current heading and target.
-    int error = sensors->heading - initial_heading;
+    int error = initial_heading - sensors->heading - initial_heading;
 
     if (error > 180) {
         error -= 360;
