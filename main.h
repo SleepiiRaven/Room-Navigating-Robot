@@ -25,6 +25,7 @@
 #define CLOCK_TICKS_PER_MICROSECOND 16
 #define MICROSECONDS_PER_SECOND 1000000
 
+
 // These here are motor speeds
 // (determined by the length of time current is sent to a motor during a single pulse)
 #define PWM_MIN 6400  // minimum motor speed
@@ -74,6 +75,10 @@ int i_atan2(int x, int y);
 int i_sin(int angle);
 int i_cos(int angle);
 void EnableInterrupts(void);
+void clock_init(void);
+uint32_t clock_ticks(void);
+int heading_delta(int previous, int current);
+void reset_heading_pid(void);
 
 void apply_pwm(MotorPWM pwm);
 MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target);
@@ -81,7 +86,7 @@ int read_ultrasonic(int mod);
 int read_compass(void);
 Acceleration read_accelerometer(void);
 WheelCounters read_counters(void);
-MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading);
+MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading, uint32_t elapsed_ticks);
 bool calibrate_compass(void);
 
 void GPIOPortA_Handler(void);

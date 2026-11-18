@@ -7,10 +7,10 @@
 
 // 
 // Pins used
-// - A6 -o- Left Motor +
-// - A7 -o- Left Motor -
-// - D0 -o- Right Motor +
-// - D1 -o- Right Motor -
+// - A6 -o- Left Motor + (IN1)
+// - A7 -o- Left Motor - (IN2)
+// - D0 -o- Right Motor + (IN3)
+// - D1 -o- Right Motor - (IN4)
 // 
 // Exposed functions
 // - void apply_pwm(int left, int right)
@@ -45,8 +45,8 @@ void motors_init() {
 
     // Select M1PWM2 for PA6 and M1PWM3 for PA7.
     GPIO_PORTA_PCTL_R =
-        (GPIO_PORTA_PCTL_R & ~0xFF000000u)
-        | 0x55000000u;
+        (GPIO_PORTA_PCTL_R & ~0b11111111000000000000000000000000u)
+        | 0b01010101000000000000000000000000u;
 
     // Set PA6 and PA7 as digital outputs.
     GPIO_PORTA_DIR_R |= 0b11000000;
@@ -77,8 +77,8 @@ void motors_init() {
     GPIO_PORTD_AFSEL_R |= 0b00000011;
 
     GPIO_PORTD_PCTL_R =
-        (GPIO_PORTD_PCTL_R & ~0x000000FFu)
-        | 0x00000044u;
+        (GPIO_PORTD_PCTL_R & ~0b00000000000000000000000011111111u)
+        | 0b00000000000000000000000001000100u;
 
     GPIO_PORTD_DIR_R |= 0b00000011;
     GPIO_PORTD_DEN_R |= 0b00000011;

@@ -14,6 +14,10 @@ __asm ( " CPSIE I   \n"
 
 MotorPWM current_pwm = {1600, 1600};
 int initial_heading = 0;
+static int previous_heading = 0;
+static uint32_t previous_sample_ticks = 0;
+static uint32_t run_start_ticks = 0;
+static WheelCounters previous_counters;
 
 void led_on(uint8_t color) {
     GPIO_PORTF_DATA_R |= color;
@@ -52,10 +56,12 @@ void init(void) {
     led_on(GREEN_LED | RED_LED);
 
     motors_init();
+    clock_init();
 
     DelayMS(2000);
 
     sensors_init();
+    IntMasterEnable();
 }
 
 void wait_for_buttons(void) {
@@ -101,6 +107,8 @@ void loop(void) {
     if (heading < 0) {
         fatal_error("Compass: read failed");
     }
+    uint32_t sample_ticks = clock_ticks();
+    uint32_t elapsed_ticks = sample_ticks - previous_sample_ticks;
     Acceleration acceleration = read_accelerometer();
     if (!acceleration.valid) {
         fatal_error("Accelerometer: read failed");
@@ -123,24 +131,27 @@ void loop(void) {
     };
 
     // Calculating PWM...
-    MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm, initial_heading);
+    MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm, initial_heading, elapsed_ticks);
 
     current_pwm = move_towards_pwm(current_pwm, target_pwm);
 
-    // Debug messages
-    UARTprintf("======\nPWM:\n- L: %d\n- R: %d\nTarget PWM:\n- L: %d\n- R: %d\nUltrasonic (cm):\n- L: %d\n- R: %d\nHeading: %d\nCounters:\n- L: %d\n- R: %d\n======\n",
-        current_pwm.left,
-        current_pwm.right,
-        target_pwm.left,
-        target_pwm.right,
-        left_cm,
-        right_cm,
-        heading,
-        counters.left,
-        counters.right
-    );
-
     apply_pwm(current_pwm);
+
+    const char *turn = current_pwm.left < current_pwm.right ? "LEFT" :
+                       (current_pwm.left > current_pwm.right ? "RIGHT" : "STRAIGHT");
+    int change = heading_delta(previous_heading, heading);
+    UARTprintf("t_ms=%u heading=%d goal=%d step=%d turn=%s "
+               "pwm_L=%d pwm_R=%d target_L=%d target_R=%d "
+               "ticks_L=%u ticks_R=%u delta_L=%u delta_R=%u us_L=%d us_R=%d\n",
+               (sample_ticks - run_start_ticks) / (SYS_CLOCK_RATE / 1000),
+               heading, initial_heading, change, turn,
+               current_pwm.left, current_pwm.right, target_pwm.left, target_pwm.right,
+               counters.left, counters.right,
+               counters.left - previous_counters.left, counters.right - previous_counters.right,
+               left_cm, right_cm);
+    previous_heading = heading;
+    previous_sample_ticks = sample_ticks;
+    previous_counters = counters;
 
 }
 int main(void) {
@@ -166,6 +177,12 @@ int main(void) {
     if (initial_heading < 0) {
         fatal_error("Compass: initial heading read failed");
     }
+
+    reset_heading_pid();
+    previous_heading = initial_heading;
+    previous_sample_ticks = run_start_ticks = clock_ticks();
+    previous_counters = read_counters();
+    UARTprintf("Starting heading hold: goal=%d (right turn decreases heading)\n", initial_heading);
 
     while (true) {
         loop();

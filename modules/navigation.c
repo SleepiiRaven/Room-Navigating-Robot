@@ -1,11 +1,15 @@
 #include "main.h"
 
+int heading_delta(int previous, int current) {
+    int delta = current - previous;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    return delta;
+}
+
 static float integral = 0.0f;
 static float previous_error = 0.0f;
 static int pid_ready = 0;
-
-// time per loop!
-static float dt = 0.06f;
 
 void reset_heading_pid(void) {
     integral = 0.0f;
@@ -13,23 +17,25 @@ void reset_heading_pid(void) {
     pid_ready = 0;
 }
 
-MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading) {
+MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading, uint32_t elapsed_ticks) {
     // We're using PID control,
     // p is the proportional part,
     // i is the integral part,
     // d is the derivative part
-    const float kp = 10.0f;
-    const float ki = 0.1f;
-    const float kd = 5.0f;
+    const float kp = 40.0f;
+    const float ki = 0.5f;
+    const float kd = 1.0f;
 
     MotorPWM result = {PWM_MAX, PWM_MAX};
+    float dt = (float)elapsed_ticks / SYS_CLOCK_RATE;
+    (void)current_pwm;
 
     if (dt <= 0.0f) {
         fatal_error("Navigation: invalid control interval");
     }
 
     // Shortest **SIGNED** angle between current heading and target.
-    int error = initial_heading - sensors->heading - initial_heading;
+    int error = initial_heading - sensors->heading;
 
     if (error > 180) {
         error -= 360;
@@ -64,8 +70,7 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int 
         integral = candidate_integral;
     }
 
-    UARTprintf("KP, KI, KD: %0.2f %0.2f %0.2f\n", kp, ki, kd);
-
+    UARTprintf("KP, KI, KD: %.2f %.2f %.2f\n", kp, ki, kd);
     correction = kp * error + ki * integral + kd * derivative;
 
     if (correction > limit) {
@@ -81,6 +86,8 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int 
     }
 
     previous_error = error;
+    UARTprintf("PID: error=%d correction=%d dt_ms=%u\n",
+               error, (int)correction, elapsed_ticks / (SYS_CLOCK_RATE / 1000));
 
     return result;
 }
