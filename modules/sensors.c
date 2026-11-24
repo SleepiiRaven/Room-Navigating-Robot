@@ -190,8 +190,8 @@ int read_ultrasonic(int mod) {
     return distance;
 }
 
-static int COMPASS_X_OFFSET = 0;
-static int COMPASS_Y_OFFSET = 0;
+static int COMPASS_X_OFFSET = -115;
+static int COMPASS_Y_OFFSET = -221;
 
 static const int ACCEL_X_OFFSET = -1200;
 static const int ACCEL_Y_OFFSET = -700;
@@ -249,67 +249,6 @@ int read_compass(void) {
     ) % 360;
 
     return heading < 0 ? heading + 360 : heading;
-}
-
-bool calibrate_compass(void) {
-    int16_t x, y;
-
-    int x_min = 32767;
-    int x_max = -32768;
-    int y_min = 32767;
-    int y_max = -32768;
-
-    int samples = 0;
-
-    UARTprintf("==== COMPASS CALIBRATION ====\n");
-    UARTprintf("Rotating robot...\n");
-
-    apply_pwm((MotorPWM){-PWM_MIN, PWM_MIN});
-
-    for (int i = 0; i < 50; i++) {
-        if (read_compass_raw(&x, &y)) {
-            if (x < x_min) x_min = x;
-            if (x > x_max) x_max = x;
-
-            if (y < y_min) y_min = y;
-            if (y > y_max) y_max = y;
-
-            samples++;
-        } else {
-            fatal_error("Compass calibration: read failed");
-        }
-
-        DelayMS(100);
-    }
-
-    apply_pwm((MotorPWM){0, 0});
-
-    UARTprintf("Samples: %d / 300\n", samples);
-    UARTprintf("X min: %d, max: %d\n", x_min, x_max);
-    UARTprintf("Y min: %d, max: %d\n", y_min, y_max);
-
-    if (samples < 40) {
-        fatal_error("Calibration failed: Not enough successful readings");
-    }
-
-    if (x_max <= x_min) {
-        fatal_error("Calibration failed: X values aren't changing");
-    }
-
-    if (y_max <= y_min) {
-        fatal_error("Calibration failed: Y values aren't changing");
-    }
-
-    COMPASS_X_OFFSET = (x_min + x_max) / 2;
-    COMPASS_Y_OFFSET = (y_min + y_max) / 2;
-
-    UARTprintf("Calibration complete!\n");
-    UARTprintf("X range: %d to %d\n", x_min, x_max);
-    UARTprintf("Y range: %d to %d\n", y_min, y_max);
-    UARTprintf("X offset: %d\n", COMPASS_X_OFFSET);
-    UARTprintf("Y offset: %d\n", COMPASS_Y_OFFSET);
-
-    return true;
 }
 
 Acceleration read_accelerometer(void) {

@@ -23,7 +23,7 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int 
     // i is the integral part,
     // d is the derivative part
     const float kp = 40.0f;
-    const float ki = 0.5f;
+    const float ki = 0.0f;
     const float kd = 1.0f;
 
     MotorPWM result = {PWM_MAX, PWM_MAX};

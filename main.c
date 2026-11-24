@@ -159,18 +159,6 @@ int main(void) {
 
     wait_for_buttons();
 
-    led_on(GREEN_LED | BLUE_LED | RED_LED);
-
-    if (!calibrate_compass()) {
-        fatal_error("Compass calibration failed");
-    }
-
-    apply_pwm((MotorPWM){0, 0});
-
-    current_pwm = (MotorPWM){0, 0};
-
-    wait_for_buttons();
-
     led_off(GREEN_LED | RED_LED | BLUE_LED);
 
     initial_heading = read_compass();
