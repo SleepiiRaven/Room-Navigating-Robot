@@ -12,7 +12,7 @@ __asm ( " CPSIE I   \n"
         " BX    LR  \n" );
 }
 
-MotorPWM current_pwm = {1600, 1600};
+MotorPWM current_pwm = {3200, 3200};
 static uint32_t previous_sample_ticks = 0;
 static uint32_t run_start_ticks = 0;
 static WheelCounters previous_counters;
@@ -73,13 +73,11 @@ void wait_for_buttons(void) {
 
         on++;
 
-        if (on % 1000 < 500) {
+        if (on % 1000 == 0) {
             led_off(GREEN_LED | RED_LED | BLUE_LED);
-        } else {
+        } else if (on % 1000 == 500) {
             led_off(GREEN_LED | RED_LED);
             led_on(BLUE_LED);
-            WheelCounters counters = read_counters();
-            UARTprintf("Counter Ticks: L=%u R=%u\n", counters.left, counters.right);
         }
 
         if ((GPIO_PORTF_DATA_R & 0b00010001) == 0)
@@ -93,6 +91,15 @@ void wait_for_buttons(void) {
     }
 
     UARTprintf("Both buttons pressed!\n");
+}
+
+// End of run: motors off, solid green, stay here until reset.
+void stop_finished(void) {
+    apply_pwm((MotorPWM){0, 0});
+    led_off(GREEN_LED | RED_LED | BLUE_LED);
+    led_on(GREEN_LED);
+    UARTprintf("FINISHED at %d cm\n", finish_distance_cm());
+    while (true) {}
 }
 
 void loop(void) {
@@ -120,15 +127,19 @@ void loop(void) {
         .counters = counters
     };
 
+    FinishStatus status = finish_update(&sensors, sample_ticks);
+    if (status == COMPLETE) {
+        stop_finished();
+    } else if (status == TOO_FAR) {
+        fatal_error("Course overrun: no end wall found");
+    }
+
     // Calculating PWM...
     MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm, elapsed_ticks);
 
     current_pwm = move_towards_pwm(current_pwm, target_pwm);
 
     apply_pwm(current_pwm);
-
-    const char *turn = current_pwm.left < current_pwm.right ? "LEFT" :
-                       (current_pwm.left > current_pwm.right ? "RIGHT" : "STRAIGHT");
 
     previous_sample_ticks = sample_ticks;
     previous_counters = counters;
@@ -143,6 +154,8 @@ int main(void) {
 
     previous_sample_ticks = run_start_ticks = clock_ticks();
     previous_counters = read_counters();
+    navigation_init(previous_counters);
+    finish_init(previous_counters, run_start_ticks);
 
     while (true) {
         loop();

@@ -74,6 +74,21 @@ MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target);
 int read_ultrasonic(int mod);
 WheelCounters read_counters(void);
 MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint32_t elapsed_ticks);
+void navigation_init(WheelCounters start_counters);
+int drift_ticks(WheelCounters counters);
+
+#define TICKS_PER_100_CM 96
+#define TICKS_PER_90_DEGREES 24
+
+typedef enum {
+    INCOMPLETE,
+    COMPLETE,
+    TOO_FAR
+} FinishStatus;
+
+void finish_init(WheelCounters start_counters, uint32_t start_clock_ticks);
+FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_ticks);
+int finish_distance_cm(void);
 
 void GPIOPortA_Handler(void);
 void motors_init(void);
