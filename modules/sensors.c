@@ -11,8 +11,6 @@
 // - D3 -o- Right US TRIG
 // - D6 -i- Left US ECHO
 // - D7 -i- Right US ECHO
-// - B2 -o- IMU SCL
-// - B3 -i/o- IMU SDA
 // - A2 -i- Left wheel counter
 // - A3 -i- Right wheel counter
 // 
@@ -30,41 +28,7 @@
 static volatile uint32_t left_counter_ticks = 0;
 static volatile uint32_t right_counter_ticks = 0;
 
-static void wait_for_i2c(void) {
-    int timeout = 10000;
-
-    while (I2C0_MCS_R & 0b00000001) {
-        if (--timeout <= 0) {
-            fatal_error("I2C timeout");
-        }
-    }
-
-}
-
 void sensors_init(void) {
-    const uint32_t i2c_frequency_hz = 100000;
-
-    const uint8_t configuration[][3] = {
-        {0b00111100, 0b00000000, 0b00010100},
-        {0b00111100, 0b00000001, 0b00000000},
-        {0b00111100, 0b00000010, 0b00000000},
-        {0b00110010, 0b00100000, 0b01000111},
-        {0b00110010, 0b00100001, 0b00000000},
-        {0b00110010, 0b00100010, 0b00000000},
-        {0b00110010, 0b00100011, 0b00000000},
-        {0b00110010, 0b00100100, 0b00000000},
-        {0b00110010, 0b00100101, 0b00000000}
-    };
-
-    int i;
-
-    // Enable clocks for ports A, B, D and I2C0.
-    SYSCTL_RCGCGPIO_R |= 0b00001011;
-    SYSCTL_RCGCI2C_R |= 0b00000001;
-
-    while ((SYSCTL_PRGPIO_R & 0b00001011) != 0b00001011);
-    while (!(SYSCTL_PRI2C_R & 0b00000001));
-
     // A2/A3: wheel counter digital inputs.
     GPIO_PORTA_AFSEL_R &= ~0b00001100;
     GPIO_PORTA_AMSEL_R &= ~0b00001100;
@@ -103,53 +67,8 @@ void sensors_init(void) {
 
     GPIO_PORTD_LOCK_R = 0;
 
-    // B2/B3: select the I2C0 alternate functions.
-    GPIO_PORTB_AMSEL_R &= ~0b00001100;
-    GPIO_PORTB_AFSEL_R |= 0b00001100;
-    GPIO_PORTB_PCTL_R &= ~(0b11111111u << 8);
-    GPIO_PORTB_PCTL_R |= (0b00110011u << 8);
-    GPIO_PORTB_DEN_R |= 0b00001100;
-
-    // SDA uses open drain. SCL is controlled by the I2C peripheral.
-    GPIO_PORTB_ODR_R |= 0b00001000;
-    GPIO_PORTB_ODR_R &= ~0b00000100;
-    GPIO_PORTB_PUR_R &= ~0b00001100;
-    GPIO_PORTB_PDR_R &= ~0b00001100;
-
-    // Enable I2C0 master mode and set the bus speed.
-    I2C0_MCR_R = 0b00010000;
-    I2C0_MTPR_R =
-        ((SYS_CLOCK_RATE + 20 * i2c_frequency_hz - 1)
-        / (20 * i2c_frequency_hz)) - 1;
-
     // Allow the sensors to finish powering up.
     DelayMicroS(10000);
-
-    for (i = 0; i < 9; i++) {
-        I2C0_MSA_R = configuration[i][0];
-        I2C0_MDR_R = configuration[i][1];
-        I2C0_MCS_R = 0b00000011;
-
-        DelayMicroS(10);
-        wait_for_i2c();
-
-        if (I2C0_MCS_R & 0b00000010) {
-            fatal_error("Sensor initialization failed");
-        }
-
-        I2C0_MDR_R = configuration[i][2];
-        I2C0_MCS_R = 0b00000101;
-
-        DelayMicroS(10);
-        wait_for_i2c();
-
-        if (I2C0_MCS_R & 0b00000010) {
-            fatal_error("Sensor initialization failed");
-        }
-    }
-
-    // Allow initial accelerometer and compass samples to complete.
-    DelayMicroS(100000);
 }
 
 int read_ultrasonic(int mod) {
@@ -188,119 +107,6 @@ int read_ultrasonic(int mod) {
         fatal_error(mod == 0 ? "Left ultrasonic: timeout" : "Right ultrasonic: timeout");
     }
     return distance;
-}
-
-static int COMPASS_X_OFFSET = -115;
-static int COMPASS_Y_OFFSET = -221;
-
-static const int ACCEL_X_OFFSET = -1200;
-static const int ACCEL_Y_OFFSET = -700;
-static const int ACCEL_Z_OFFSET = -2800;
-static const float ACCEL_COUNTS_PER_M_S2 = 1734.0f;
-
-bool read_compass_raw(int16_t *x, int16_t *y) {
-    uint8_t data[6];
-
-    I2C0_MSA_R = 0b00111100;
-    I2C0_MDR_R = 0b00000011;
-    I2C0_MCS_R = 0b00000111;
-
-    DelayMicroS(10);
-
-    wait_for_i2c();
-    if (I2C0_MCS_R & 0b00000010) fatal_error("Compass: read failed");
-
-    I2C0_MSA_R = 0b00111101;
-
-    for (int i = 0; i < 6; i++) {
-        if (i == 0)
-            I2C0_MCS_R = 0b00001011;
-        else if (i == 5)
-            I2C0_MCS_R = 0b00000101;
-        else
-            I2C0_MCS_R = 0b00001001;
-
-        DelayMicroS(10);
-
-        wait_for_i2c();
-
-        if (I2C0_MCS_R & 0b00000010) {
-            fatal_error("Compass: read failed");
-        }
-
-        data[i] = I2C0_MDR_R;
-    }
-
-    *x = (int16_t)((data[0] << 8) | data[1]);
-    *y = (int16_t)((data[4] << 8) | data[5]);
-
-    return true;
-}
-
-int read_compass(void) {
-    int16_t x, y;
-
-    if (!read_compass_raw(&x, &y))
-        return -1;
-
-    int heading = i_atan2(
-        x - COMPASS_X_OFFSET,
-        y - COMPASS_Y_OFFSET
-    ) % 360;
-
-    return heading < 0 ? heading + 360 : heading;
-}
-
-Acceleration read_accelerometer(void) {
-    Acceleration result = {0};
-    uint8_t data[6];
-    int i;
-    int16_t x, y, z;
-
-    // Select the first data register and enable automatic register increment.
-    I2C0_MSA_R = 0b00110010;
-    I2C0_MDR_R = 0b10101000;
-    I2C0_MCS_R = 0b00000111;
-
-    DelayMicroS(10);
-    wait_for_i2c();
-
-    if (I2C0_MCS_R & 0b00000010)
-        fatal_error("Accelerometer: read failed");
-
-    // Switch to reading from the accelerometer.
-    I2C0_MSA_R = 0b00110011;
-
-    for (i = 0; i < 6; i++) {
-        if (i == 0)
-            I2C0_MCS_R = 0b00001011;  // Start and acknowledge.
-        else if (i == 5)
-            I2C0_MCS_R = 0b00000101;  // Read final byte and stop.
-        else
-            I2C0_MCS_R = 0b00001001;  // Continue and acknowledge.
-
-        DelayMicroS(10);
-        wait_for_i2c();
-
-        if (I2C0_MCS_R & 0b00000010) {
-            fatal_error("Accelerometer: read failed");
-        }
-
-        data[i] = I2C0_MDR_R;
-    }
-
-    // Data order is X low/high, Y low/high, Z low/high.
-    x = (int16_t)((data[1] << 8) | data[0]);
-    y = (int16_t)((data[3] << 8) | data[2]);
-    z = (int16_t)((data[5] << 8) | data[4]);
-
-    // Apply calibration and convert to m/s².
-    result.x = (x - ACCEL_X_OFFSET) / ACCEL_COUNTS_PER_M_S2;
-    result.y = (y - ACCEL_Y_OFFSET) / ACCEL_COUNTS_PER_M_S2;
-    result.z = (z - ACCEL_Z_OFFSET) / ACCEL_COUNTS_PER_M_S2;
-    result.valid = true;
-
-    return result;
 }
 
 WheelCounters read_counters(void) {

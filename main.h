@@ -44,13 +44,6 @@ void led_off(uint8_t color);
 void fatal_error(const char *message) __attribute__((noreturn));
 
 typedef struct {
-    float x;
-    float y;
-    float z;
-    bool valid;
-} Acceleration;
-
-typedef struct {
     uint32_t left;
     uint32_t right;
 } WheelCounters;
@@ -58,9 +51,7 @@ typedef struct {
 typedef struct {
     int left_us_cm;
     int right_us_cm;
-    int heading;
     WheelCounters counters;
-    Acceleration acceleration;
 } SensorReadings;
 
 typedef struct {
@@ -77,17 +68,12 @@ int i_cos(int angle);
 void EnableInterrupts(void);
 void clock_init(void);
 uint32_t clock_ticks(void);
-int heading_delta(int previous, int current);
-void reset_heading_pid(void);
 
 void apply_pwm(MotorPWM pwm);
 MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target);
 int read_ultrasonic(int mod);
-int read_compass(void);
-Acceleration read_accelerometer(void);
 WheelCounters read_counters(void);
-MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, int initial_heading, uint32_t elapsed_ticks);
-bool calibrate_compass(void);
+MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint32_t elapsed_ticks);
 
 void GPIOPortA_Handler(void);
 void motors_init(void);
