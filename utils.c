@@ -17,7 +17,7 @@ uint32_t clock_ticks(void) {
     return TIMER0_TAV_R;
 }
 
-void ConfigureUART(int baud, int clock_rate){
+void uart_init(int baud, int clock_rate) {
     // Enable the GPIO Peripheral used by the UART.
     MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
     // Enable UART0
@@ -33,10 +33,10 @@ void ConfigureUART(int baud, int clock_rate){
     UARTStdioConfig(0, baud, clock_rate);
 }
 
-void DelayMS(int milliseconds) {
+void delay_ms(int milliseconds) {
     MAP_SysCtlDelay((MAP_SysCtlClockGet() / 3000U) * milliseconds);
 }
 
-void DelayMicroS(int microseconds) {
+void delay_us(int microseconds) {
     MAP_SysCtlDelay((MAP_SysCtlClockGet() / 3000000U) * microseconds);
 }

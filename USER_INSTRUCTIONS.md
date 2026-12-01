@@ -1,0 +1,54 @@
+# Robot Operator Instructions
+This is for COMP 462's Final Project
+Written by Morgan McMurray and Emma Schwartz
+
+The robot drives forward in a straight line, steers around obstacles, and stops on its own at the end wall of the course. It steers using its two wheel counters and sees obstacles with its two front ultrasonic sensors.
+
+## What you need
+
+- The robot with **6 AA batteries** installed.
+- A spare set of 6 AA batteries.
+- The course: a start line, some obstacles, and a flat end wall facing the start
+- Optional: a USB cable and a serial terminal (115200 baud) to watch the robot's logs
+
+## Before each run
+
+1. **Check the batteries.** Each battery should measure above 1V. If it doesn't, you should replace it.
+2. **Check the sensors.** Nothing (wires, tape, fingers) should hang in front of the two ultrasonic sensors.
+3. **Place the robot** behind the start line, pointing straight at the end wall. The direction it faces when you press start is the direction it will hold.
+
+## Starting up the robot
+
+1. Turn the robot on with the power switch (or press the **RESET** button on the Tiva board).
+2. The LED turns **yellow** for about 2 seconds while the robot sets up.
+3. The LED starts **blinking blue**. The robot is ready and waiting.
+4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready.
+
+## During the run
+
+- The robot speeds up over the first moment, then drives straight.
+- If an obstacle comes within about **25 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction.
+- The robot never turns more than **90 degrees** away from its starting direction. If it still sees an obstacle at 90 degrees, it backs up while turning toward the other side, then drives forward again.
+- Near the end of the course, when both sensors see the wall, it slows down instead of turning away.
+
+Do not pick up or push the robot during a run.
+
+## End of the run
+The robot should eventually come to a stop. Your next step will vary based on the color of the LED
+- **Solid green**: Finished: it reached the end wall. You should turn the robot off or press RESET to try the course again.
+- **Flashing red**: It stopped because of an error. Connect it with a USB cable to your computer, and the serial terminal will show the exact error message. (It will repeat the error infinitely to give you time to check it).
+
+## Troubleshooting
+
+| Error message / symptom | Cause | Fix |
+|---|---|---|
+| `Left ultrasonic: timeout` or `Right ultrasonic: timeout` | That sensor got no echo back (nothing within about 5 m, a loose wire, or something blocking it) | Check the sensor's wires; make sure the course has a wall within range in front of the robot |
+| `Course overrun: no end wall found` | It drove much farther than the course (twice its length) or ran over 2 minutes without seeing the end wall | Make sure the end wall is flat and faces the robot; check that it was pointed at the wall at the start |
+| Motors whine but the robot does not move | Batteries too weak or one missing | Replace all 6 batteries |
+| Robot restarts by itself (LED goes yellow again) | Battery voltage dropping when the motors start | Replace all 6 batteries |
+| Nothing happens when pressing the buttons | Buttons not held together long enough | Hold both buttons together for half a second, then release |
+
+## After the run
+
+1. Turn the robot off with the power switch.
+2. Take the batteries out if the robot will sit unused for a while.

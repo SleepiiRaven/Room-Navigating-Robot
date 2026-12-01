@@ -14,13 +14,13 @@
 #define WALL_STOP_CM   2000
 
 static WheelCounters start;
-static uint32_t start_clock;
+static uint32_t start_ticks;
 static int wall_count;
 static int distance_cm;
 
 void finish_init(WheelCounters start_counters, uint32_t start_clock_ticks) {
     start = start_counters;
-    start_clock = start_clock_ticks;
+    start_ticks = start_clock_ticks;
     wall_count = 0;
     distance_cm = 0;
 }
@@ -38,7 +38,7 @@ FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_tic
     int right = (int)(sensors->counters.right - start.right);
     distance_cm = ((left + right) / 2) * 100 / TICKS_PER_100_CM;
 
-    uint32_t elapsed_ms = (now_clock_ticks - start_clock) / (SYS_CLOCK_RATE / 1000);
+    uint32_t elapsed_ms = (now_clock_ticks - start_ticks) / (SYS_CLOCK_RATE / 1000);
 
     if (distance_cm > COURSE_MAX_CM || elapsed_ms > COURSE_MAX_MS) {
         return TOO_FAR;
@@ -49,7 +49,7 @@ FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_tic
         return INCOMPLETE;
     }
 
-    if (sensors->left_us_cm <= WALL_STOP_CM && sensors->right_us_cm <= WALL_STOP_CM) {
+    if (sensors->left_ultrasonic_cm <= WALL_STOP_CM && sensors->right_ultrasonic_cm <= WALL_STOP_CM) {
         wall_count++;
     } else {
         wall_count = 0;

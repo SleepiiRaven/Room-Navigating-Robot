@@ -30,20 +30,20 @@ void fatal_error(const char *message) {
     // Make the indicator available even if normal initialization did not finish.
     SYSCTL_RCGCGPIO_R |= 0b00100000;
     while (!(SYSCTL_PRGPIO_R & 0b00100000)) {}
-    GPIO_PORTF_AFSEL_R &= ~(RED_LED | GREEN_LED | BLUE_LED);
-    GPIO_PORTF_AMSEL_R &= ~(RED_LED | GREEN_LED | BLUE_LED);
-    GPIO_PORTF_DIR_R |= RED_LED | GREEN_LED | BLUE_LED;
-    GPIO_PORTF_DEN_R |= RED_LED | GREEN_LED | BLUE_LED;
-    led_off(RED_LED | GREEN_LED | BLUE_LED);
+    GPIO_PORTF_AFSEL_R &= ~ALL_LEDS;
+    GPIO_PORTF_AMSEL_R &= ~ALL_LEDS;
+    GPIO_PORTF_DIR_R |= ALL_LEDS;
+    GPIO_PORTF_DEN_R |= ALL_LEDS;
+    led_off(ALL_LEDS);
     led_on(RED_LED);
 
     // This project uses polling UART output, so interrupts can stay disabled.
-    ConfigureUART(115200, SYS_CLOCK_RATE);
+    uart_init(UART_BAUD_RATE, SYS_CLOCK_RATE);
     while (true) {
         led_on(RED_LED);
         UARTprintf("ERROR: %s\n", message);
-        DelayMS(500);
+        delay_ms(500);
         led_off(RED_LED);
-        DelayMS(500);
+        delay_ms(500);
     }
 }

@@ -7,27 +7,15 @@
 
 #include "main.h"
 
-void EnableInterrupts() {
-__asm ( " CPSIE I   \n"
-        " BX    LR  \n" );
-}
+#define BUTTONS 0b00010001
+#define BUTTON_HOLD_MS 500
+#define BLINK_PERIOD_MS 1000
 
-MotorPWM current_pwm = {3200, 3200};
-static uint32_t previous_sample_ticks = 0;
-static uint32_t run_start_ticks = 0;
-static WheelCounters previous_counters;
+static MotorPWM current_pwm = {3200, 3200};
 
-void led_on(uint8_t color) {
-    GPIO_PORTF_DATA_R |= color;
-}
-
-void led_off(uint8_t color) {
-    GPIO_PORTF_DATA_R &= ~color;
-}
-
-void init(void) {
+static void init(void) {
     MAP_FPULazyStackingEnable();
-    ConfigureUART(115200, SYS_CLOCK_RATE);
+    uart_init(UART_BAUD_RATE, SYS_CLOCK_RATE);
 
     UARTprintf("     ==== COMP 462 Final Project Software Started ====     \n");
     UARTprintf("           by Morgan McMurray and Emma Schwartz.           \n");
@@ -44,10 +32,10 @@ void init(void) {
     GPIO_PORTF_LOCK_R = 0b00000000;
 
     GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;
-    
+
     // Enable buttons & LEDs on Port F
     GPIO_PORTF_DIR_R |= 0b00001110;
-    GPIO_PORTF_PUR_R |= 0b00010001;
+    GPIO_PORTF_PUR_R |= BUTTONS;
     GPIO_PORTF_DEN_R |= 0b00011111;
 
     led_off(BLUE_LED);
@@ -56,77 +44,66 @@ void init(void) {
     motors_init();
     clock_init();
 
-    DelayMS(2000);
+    delay_ms(2000);
 
     sensors_init();
     IntMasterEnable();
 }
 
-void wait_for_buttons(void) {
+static void wait_for_buttons(void) {
     UARTprintf("Waiting for buttons...\n");
 
     int held_ms = 0;
-    int on = 0;
+    int elapsed_ms = 0;
 
-    while (held_ms < 500) {
-        DelayMicroS(1000);
+    while (held_ms < BUTTON_HOLD_MS) {
+        delay_us(1000);
+        elapsed_ms++;
 
-        on++;
-
-        if (on % 1000 == 0) {
-            led_off(GREEN_LED | RED_LED | BLUE_LED);
-        } else if (on % 1000 == 500) {
+        if (elapsed_ms % BLINK_PERIOD_MS == 0) {
+            led_off(ALL_LEDS);
+        } else if (elapsed_ms % BLINK_PERIOD_MS == BLINK_PERIOD_MS / 2) {
             led_off(GREEN_LED | RED_LED);
             led_on(BLUE_LED);
         }
 
-        if ((GPIO_PORTF_DATA_R & 0b00010001) == 0)
+        if ((GPIO_PORTF_DATA_R & BUTTONS) == 0) {
             held_ms++;
-        else
+        } else {
             held_ms = 0;
+        }
     }
 
-    while ((GPIO_PORTF_DATA_R & 0b00010001) != 0b00010001) {
-        DelayMicroS(1000);
+    while ((GPIO_PORTF_DATA_R & BUTTONS) != BUTTONS) {
+        delay_us(1000);
     }
 
     UARTprintf("Both buttons pressed!\n");
 }
 
-void stop_finished(void) {
-    apply_pwm((MotorPWM){0, 0});
-    led_off(GREEN_LED | RED_LED | BLUE_LED);
+static void stop_finished(void) {
+    motors_apply((MotorPWM){0, 0});
+    led_off(ALL_LEDS);
     led_on(GREEN_LED);
     UARTprintf("FINISHED at %d cm\n", finish_distance_cm());
     while (true) {}
 }
 
-void loop(void) {
+static void loop(void) {
     // 30 ms
-    int left_cm = read_ultrasonic(0);
-    if (left_cm < 0) {
-        fatal_error("Left ultrasonic: timeout");
-    }
-
-    uint32_t sample_ticks = clock_ticks();
-    uint32_t elapsed_ticks = sample_ticks - previous_sample_ticks;
-    
-    WheelCounters counters = read_counters();
-
+    int left_cm = sensors_read_ultrasonic(ULTRASONIC_LEFT);
+    uint32_t now_ticks = clock_ticks();
+    WheelCounters counters = sensors_read_counters();
     // 30 ms
-    int right_cm = read_ultrasonic(1);
-
-    if (right_cm < 0) {
-        fatal_error("Right ultrasonic: timeout");
-    }
+    int right_cm = sensors_read_ultrasonic(ULTRASONIC_RIGHT);
 
     SensorReadings sensors = {
-        .left_us_cm = left_cm,
-        .right_us_cm = right_cm,
+        .left_ultrasonic_cm = left_cm,
+        .right_ultrasonic_cm = right_cm,
         .counters = counters
     };
 
-    FinishStatus status = finish_update(&sensors, sample_ticks);
+    FinishStatus status = finish_update(&sensors, now_ticks);
     if (status == COMPLETE) {
         stop_finished();
     } else if (status == TOO_FAR) {
@@ -134,32 +111,29 @@ void loop(void) {
     }
 
     // Calculating PWM...
-    MotorPWM target_pwm = calculate_pwm(&sensors, current_pwm, elapsed_ticks);
-
-    current_pwm = move_towards_pwm(current_pwm, target_pwm);
-
-    apply_pwm(current_pwm);
-
-    previous_sample_ticks = sample_ticks;
-    previous_counters = counters;
-
+    MotorPWM target_pwm = navigation_update(&sensors);
+    current_pwm = motors_ramp(current_pwm, target_pwm);
+    motors_apply(current_pwm);
 }
+
+void led_on(uint8_t color) {
+    GPIO_PORTF_DATA_R |= color;
+}
+
+void led_off(uint8_t color) {
+    GPIO_PORTF_DATA_R &= ~color;
+}
+
 int main(void) {
     init();
-
     wait_for_buttons();
+    led_off(ALL_LEDS);
 
-    led_off(GREEN_LED | RED_LED | BLUE_LED);
-
-    previous_sample_ticks = run_start_ticks = clock_ticks();
-    previous_counters = read_counters();
-    navigation_init(previous_counters);
-    finish_init(previous_counters, run_start_ticks);
+    WheelCounters start_counters = sensors_read_counters();
+    navigation_init(start_counters);
+    finish_init(start_counters, clock_ticks());
 
     while (true) {
         loop();
     }
 }
-
-
-// void SysTick_Handler (void) {}

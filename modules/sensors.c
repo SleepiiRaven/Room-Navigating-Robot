@@ -15,15 +15,20 @@
 // - A3 -i- Right wheel counter
 // 
 // Exposed functions
-// - int read_ultrasonic(int mod) 
-// - int read_compass(void)
-// - Acceleration read_accelerometer(void)
+// - void sensors_init(void)
+// - int sensors_read_ultrasonic(int sensor)
+// - WheelCounters sensors_read_counters(void)
+// - void sensors_set_wheel_directions(MotorPWM pwm)
 //
 
 #include "main.h"
 
-#define LEFT_TRIG 0b00000100
-#define LEFT_ECHO 0b01000000
+#define LEFT_TRIGGER_PIN 0b00000100
+#define LEFT_ECHO_PIN 0b01000000
+#define LEFT_COUNTER_PIN 0b00000100
+#define RIGHT_COUNTER_PIN 0b00001000
+#define WHEEL_COUNTER_PINS (LEFT_COUNTER_PIN | RIGHT_COUNTER_PIN)
+#define ULTRASONIC_TIMEOUT_US 29990
 
 static volatile int32_t left_counter_ticks = 0;
 static volatile int32_t right_counter_ticks = 0;
@@ -32,20 +37,20 @@ static volatile int32_t right_direction = 1;
 
 void sensors_init(void) {
     // A2/A3: wheel counter digital inputs.
-    GPIO_PORTA_AFSEL_R &= ~0b00001100;
-    GPIO_PORTA_AMSEL_R &= ~0b00001100;
+    GPIO_PORTA_AFSEL_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_AMSEL_R &= ~WHEEL_COUNTER_PINS;
     GPIO_PORTA_PCTL_R &= ~(0b11111111u << 8);
-    GPIO_PORTA_DIR_R &= ~0b00001100;
-    GPIO_PORTA_PUR_R &= ~0b00001100;
-    GPIO_PORTA_PDR_R &= ~0b00001100;
-    GPIO_PORTA_DEN_R |= 0b00001100;
+    GPIO_PORTA_DIR_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_PUR_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_PDR_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_DEN_R |= WHEEL_COUNTER_PINS;
 
-    GPIO_PORTA_IM_R &= ~0b00001100;
-    GPIO_PORTA_IS_R &= ~0b00001100;
-    GPIO_PORTA_IBE_R &= ~0b00001100;
-    GPIO_PORTA_IEV_R |= 0b00001100;
-    GPIO_PORTA_ICR_R = 0b00001100;
-    GPIO_PORTA_IM_R |= 0b00001100;
+    GPIO_PORTA_IM_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_IS_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_IBE_R &= ~WHEEL_COUNTER_PINS;
+    GPIO_PORTA_IEV_R |= WHEEL_COUNTER_PINS;
+    GPIO_PORTA_ICR_R = WHEEL_COUNTER_PINS;
+    GPIO_PORTA_IM_R |= WHEEL_COUNTER_PINS;
 
     NVIC_EN0_R = 0b00000001;
 
@@ -70,48 +75,48 @@ void sensors_init(void) {
     GPIO_PORTD_LOCK_R = 0;
 
     // Allow the sensors to finish powering up.
-    DelayMicroS(10000);
+    delay_us(10000);
 }
 
-int read_ultrasonic(int mod) {
-    int remaining = 29990;
-    int duration = 0;
-    int distance = -1;
+int sensors_read_ultrasonic(int sensor) {
+    int remaining_us = ULTRASONIC_TIMEOUT_US;
+    int echo_us = 0;
+    int distance_cm = -1;
 
-    if (mod < 0 || mod > 1) {
+    if (sensor != ULTRASONIC_LEFT && sensor != ULTRASONIC_RIGHT) {
         fatal_error("Ultrasonic: invalid sensor number");
     }
 
-    uint8_t trig_pin = LEFT_TRIG << mod;
-    uint8_t echo_pin = LEFT_ECHO << mod;
+    uint8_t trigger_pin = LEFT_TRIGGER_PIN << sensor;
+    uint8_t echo_pin = LEFT_ECHO_PIN << sensor;
 
-    GPIO_PORTD_DATA_R |= trig_pin;
-    DelayMicroS(10);
-    GPIO_PORTD_DATA_R &= ~trig_pin;
+    GPIO_PORTD_DATA_R |= trigger_pin;
+    delay_us(10);
+    GPIO_PORTD_DATA_R &= ~trigger_pin;
 
-    while (!(GPIO_PORTD_DATA_R & echo_pin) && remaining > 0) {
-        DelayMicroS(1);
-        remaining--;
+    while (!(GPIO_PORTD_DATA_R & echo_pin) && remaining_us > 0) {
+        delay_us(1);
+        remaining_us--;
     }
 
-    while ((GPIO_PORTD_DATA_R & echo_pin) && remaining > 0) {
-        DelayMicroS(1);
-        duration++;
-        remaining--;
+    while ((GPIO_PORTD_DATA_R & echo_pin) && remaining_us > 0) {
+        delay_us(1);
+        echo_us++;
+        remaining_us--;
     }
 
-    if (remaining > 0) {
-        distance = (duration * 343) / 20000;
-        DelayMicroS(remaining);
+    if (remaining_us > 0) {
+        distance_cm = (echo_us * 343) / 20000;
+        delay_us(remaining_us);
     }
 
-    if (distance < 0) {
-        fatal_error(mod == 0 ? "Left ultrasonic: timeout" : "Right ultrasonic: timeout");
+    if (distance_cm < 0) {
+        fatal_error(sensor == ULTRASONIC_LEFT ? "Left ultrasonic: timeout" : "Right ultrasonic: timeout");
     }
-    return distance;
+    return distance_cm;
 }
 
-WheelCounters read_counters(void) {
+WheelCounters sensors_read_counters(void) {
     WheelCounters counters = {
         .left = left_counter_ticks,
         .right = right_counter_ticks
@@ -120,19 +125,7 @@ WheelCounters read_counters(void) {
     return counters;
 }
 
-void GPIOPortA_Handler(void) {
-    uint32_t pending = GPIO_PORTA_MIS_R & 0b00001100;
-
-    GPIO_PORTA_ICR_R = pending;
-
-    if (pending & 0b00000100)
-        left_counter_ticks += left_direction;
-
-    if (pending & 0b00001000)
-        right_counter_ticks += right_direction;
-}
-
-void set_wheel_directions(MotorPWM pwm) {
+void sensors_set_wheel_directions(MotorPWM pwm) {
     if (pwm.left > 0) {
         left_direction = 1;
     } else if (pwm.left < 0) {
@@ -143,5 +136,19 @@ void set_wheel_directions(MotorPWM pwm) {
         right_direction = 1;
     } else if (pwm.right < 0) {
         right_direction = -1;
+    }
+}
+
+void GPIOPortA_Handler(void) {
+    uint32_t pending = GPIO_PORTA_MIS_R & WHEEL_COUNTER_PINS;
+
+    GPIO_PORTA_ICR_R = pending;
+
+    if (pending & LEFT_COUNTER_PIN) {
+        left_counter_ticks += left_direction;
+    }
+
+    if (pending & RIGHT_COUNTER_PIN) {
+        right_counter_ticks += right_direction;
     }
 }

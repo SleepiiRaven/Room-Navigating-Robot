@@ -13,13 +13,96 @@
 // - D1 -o- Right Motor - (IN4)
 // 
 // Exposed functions
-// - void apply_pwm(int left, int right)
-// - int move_towards(int current, int target, int step)
+// - void motors_init(void)
+// - void motors_apply(MotorPWM pwm)
+// - MotorPWM motors_ramp(MotorPWM current, MotorPWM target)
 //
 
 #include "main.h"
 
-void motors_init() {
+#define PWM_LOAD 15999
+#define MOTOR_LEFT 0
+#define MOTOR_RIGHT 1
+
+// Incrementally configures the forward speed of a single motor
+static int ramp_toward(int current, int target) {
+    if (target == 0 || (current > 0 && target < 0) || (current < 0 && target > 0)) {
+        return 0;
+    }
+
+    // Increase motor speed to the target speed if motor is not moving fast enough
+    if (current < target) {
+        current += PWM_STEP;
+
+        if (current > target) {
+            current = target;
+        }
+    // Slow down motor speed to the target speed if motor is moving too fast
+    } else if (current > target) {
+        current -= PWM_STEP;
+
+        if (current < target) {
+            current = target;
+        }
+    }
+
+    // Return the incremental change to the current motor speed
+    return current;
+}
+
+// pwm = frequency of current activation/deactivation; motor = 0 for left, 1 for right
+// Scales inputted PWM to a frequency the TIVA's PWM module can handle
+static void apply_motor(int pwm, int motor) {
+    if (motor == MOTOR_LEFT) {
+        PWM1_ENABLE_R &= ~0b00001100;
+
+        if (pwm == 0) {
+            return;
+        }
+
+        int magnitude = (pwm < 0) ? -pwm : pwm;
+
+        if (magnitude < PWM_MIN) {
+            magnitude = PWM_MIN;
+        }
+        if (magnitude > PWM_LOAD) {
+            magnitude = PWM_LOAD;
+        }
+
+        if (pwm > 0) {
+            PWM1_1_CMPA_R = PWM_LOAD - magnitude;
+            PWM1_ENABLE_R |= 0b00000100;
+        } else {
+            PWM1_1_CMPB_R = PWM_LOAD - magnitude;
+            PWM1_ENABLE_R |= 0b00001000;
+        }
+    } else if (motor == MOTOR_RIGHT) {
+        PWM0_ENABLE_R &= ~0b11000000;
+
+        if (pwm == 0) {
+            return;
+        }
+
+        int magnitude = (pwm < 0) ? -pwm : pwm;
+
+        if (magnitude < PWM_MIN) {
+            magnitude = PWM_MIN;
+        }
+        if (magnitude > PWM_LOAD) {
+            magnitude = PWM_LOAD;
+        }
+
+        if (pwm > 0) {
+            PWM0_3_CMPA_R = PWM_LOAD - magnitude;
+            PWM0_ENABLE_R |= 0b01000000;
+        } else {
+            PWM0_3_CMPB_R = PWM_LOAD - magnitude;
+            PWM0_ENABLE_R |= 0b10000000;
+        }
+    }
+}
+
+void motors_init(void) {
     // ==== ENABLE PWM ====
     SYSCTL_RCGCGPIO_R |= 0b00001001;
     SYSCTL_RCGCPWM_R |= 0b00000011;
@@ -62,11 +145,11 @@ void motors_init() {
     PWM1_1_GENB_R = 0b0000100000001100;
 
     // Count from 15999 down to 0 for a 16000-clock PWM period.
-    PWM1_1_LOAD_R = 15999;
+    PWM1_1_LOAD_R = PWM_LOAD;
 
     // Set initial pulse widths to one clock tick.
-    PWM1_1_CMPA_R = 15999;
-    PWM1_1_CMPB_R = 15999;
+    PWM1_1_CMPA_R = PWM_LOAD;
+    PWM1_1_CMPB_R = PWM_LOAD;
 
     PWM1_1_CTL_R |= 0b00000001;
 
@@ -90,94 +173,27 @@ void motors_init() {
     PWM0_3_GENA_R = 0b0000000010001100;
     PWM0_3_GENB_R = 0b0000100000001100;
 
-    PWM0_3_LOAD_R = 15999;
-    PWM0_3_CMPA_R = 15999;
-    PWM0_3_CMPB_R = 15999;
+    PWM0_3_LOAD_R = PWM_LOAD;
+    PWM0_3_CMPA_R = PWM_LOAD;
+    PWM0_3_CMPB_R = PWM_LOAD;
 
     PWM0_3_CTL_R |= 0b00000001;
 }
 
-// Incrementally configures the forward speed of a single motor
-int move_towards(int current, int target) {
-    if (target == 0 || (current > 0 && target < 0) || (current < 0 && target > 0)) {
-        return 0;
-    }
-
-    // Increase motor speed to the target speed if motor is not moving fast enough
-    if (current < target) {
-        current += PWM_STEP;
-
-        if (current > target) {
-            current = target;
-        }
-    // Slow down motor speed to the target speed if motor is moving too fast
-    } else if (current > target) {
-        current -= PWM_STEP;
-
-        if (current < target) {
-            current = target;
-        }
-    }
-
-    // Return the incremental change to the current motor speed
-    return current;
-}
-
 // Configures both the left and right motor speeds at the same time
-MotorPWM move_towards_pwm(MotorPWM current, MotorPWM target) {
+MotorPWM motors_ramp(MotorPWM current, MotorPWM target) {
     MotorPWM result = {
-        .left = move_towards(current.left, target.left),
-        .right = move_towards(current.right, target.right)
+        .left = ramp_toward(current.left, target.left),
+        .right = ramp_toward(current.right, target.right)
     };
 
     return result;
 }
 
-// pwm = frequency of current activation/deactivation; motor = 0 for left, 1 for right
-// Scales inputted PWM to a frequency the TIVA's PWM module can handle
-void apply_motor_pwm(int pwm, int motor) {
-    if (motor == 0) {
-        PWM1_ENABLE_R &= ~0b00001100;
-
-        if (pwm == 0) return;
-
-        int magnitude = (pwm < 0) ? -pwm : pwm;
-
-        if (magnitude < PWM_MIN) magnitude = PWM_MIN;
-        if (magnitude > 15999) magnitude = 15999;
-
-        if (pwm > 0) {
-            PWM1_1_CMPA_R = 15999 - magnitude;
-            PWM1_ENABLE_R |= 0b00000100;
-        } else {
-            PWM1_1_CMPB_R = 15999 - magnitude;
-            PWM1_ENABLE_R |= 0b00001000;
-        }
-
-    } else if (motor == 1) {
-        PWM0_ENABLE_R &= ~0b11000000;
-
-        if (pwm == 0) return;
-
-        int magnitude = (pwm < 0) ? -pwm : pwm;
-
-        if (magnitude < PWM_MIN) magnitude = PWM_MIN;
-        if (magnitude > 15999) magnitude = 15999;
-
-        if (pwm > 0) {
-            PWM0_3_CMPA_R = 15999 - magnitude;
-            PWM0_ENABLE_R |= 0b01000000;
-        } else {
-            PWM0_3_CMPB_R = 15999 - magnitude;
-            PWM0_ENABLE_R |= 0b10000000;
-        }
-    }
-}
-
 // Sends the pulses to the motors, based on the configured speed
 // (configured speeds are stored in the MotorPWM struct)
-void apply_pwm(MotorPWM pwm) {
-    set_wheel_directions(pwm);
-    apply_motor_pwm(pwm.left, 0);
-    apply_motor_pwm(pwm.right, 1);
+void motors_apply(MotorPWM pwm) {
+    sensors_set_wheel_directions(pwm);
+    apply_motor(pwm.left, MOTOR_LEFT);
+    apply_motor(pwm.right, MOTOR_RIGHT);
 }

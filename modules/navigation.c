@@ -43,21 +43,12 @@ typedef enum {
 
 static WheelCounters start;
 static NavigationState state;
-static int target;
+static int target_drift;
 static int turn_direction;
 static int near_count;
-static int mark_cm;
+static int maneuver_start_cm;
 
-void navigation_init(WheelCounters start_counters) {
-    start = start_counters;
-    state = DRIVE;
-    target = 0;
-    turn_direction = 1;
-    near_count = 0;
-    mark_cm = 0;
-}
-
-int drift_ticks(WheelCounters counters) {
+static int drift_ticks(WheelCounters counters) {
     int left = (int)(counters.left - start.left);
     int right = (int)(counters.right - start.right);
     return left - right;
@@ -100,18 +91,24 @@ static MotorPWM steer(int drift, int goal, int speed) {
 
 static void start_pass(int drift, WheelCounters counters) {
     state = PASS;
-    target = drift;
-    mark_cm = traveled_cm(counters);
+    target_drift = drift;
+    maneuver_start_cm = traveled_cm(counters);
     near_count = 0;
 }
 
-MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint32_t elapsed_ticks) {
-    (void)current_pwm;
-    (void)elapsed_ticks;
+void navigation_init(WheelCounters start_counters) {
+    start = start_counters;
+    state = DRIVE;
+    target_drift = 0;
+    turn_direction = 1;
+    near_count = 0;
+    maneuver_start_cm = 0;
+}
 
+MotorPWM navigation_update(const SensorReadings *sensors) {
     int drift = drift_ticks(sensors->counters);
-    bool left_near = is_near(sensors->left_us_cm);
-    bool right_near = is_near(sensors->right_us_cm);
+    bool left_near = is_near(sensors->left_ultrasonic_cm);
+    bool right_near = is_near(sensors->right_ultrasonic_cm);
 
     if (left_near || right_near) {
         near_count++;
@@ -132,13 +129,13 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint
     case TURN_AWAY:
         if (turn_direction * drift >= MAX_TURN_TICKS) {
             state = BACK_OUT;
-            mark_cm = traveled_cm(sensors->counters);
+            maneuver_start_cm = traveled_cm(sensors->counters);
             return (MotorPWM){0, 0};
         }
 
-        if (is_clear(sensors->left_us_cm) && is_clear(sensors->right_us_cm)) {
+        if (is_clear(sensors->left_ultrasonic_cm) && is_clear(sensors->right_ultrasonic_cm)) {
             start_pass(drift, sensors->counters);
-            return steer(drift, target, PWM_MAX);
+            return steer(drift, target_drift, PWM_MAX);
         }
 
         if (turn_direction > 0) {
@@ -148,7 +145,7 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint
 
     case BACK_OUT:
         if (-turn_direction * drift >= BACK_OUT_TICKS ||
-            mark_cm - traveled_cm(sensors->counters) >= BACK_OUT_MAX_CM) {
+            maneuver_start_cm - traveled_cm(sensors->counters) >= BACK_OUT_MAX_CM) {
             start_pass(drift, sensors->counters);
             return (MotorPWM){0, 0};
         }
@@ -159,11 +156,11 @@ MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint
         return (MotorPWM){-PWM_MIN, -PWM_MAX};
 
     case PASS:
-        if (traveled_cm(sensors->counters) - mark_cm >= PASS_CM) {
+        if (traveled_cm(sensors->counters) - maneuver_start_cm >= PASS_CM) {
             state = RETURN;
-            target = 0;
+            target_drift = 0;
         }
-        return steer(drift, target, PWM_MAX);
+        return steer(drift, target_drift, PWM_MAX);
 
     case RETURN:
         if (abs(drift) <= 1) {
