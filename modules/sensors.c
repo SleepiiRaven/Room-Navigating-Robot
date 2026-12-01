@@ -25,8 +25,10 @@
 #define LEFT_TRIG 0b00000100
 #define LEFT_ECHO 0b01000000
 
-static volatile uint32_t left_counter_ticks = 0;
-static volatile uint32_t right_counter_ticks = 0;
+static volatile int32_t left_counter_ticks = 0;
+static volatile int32_t right_counter_ticks = 0;
+static volatile int32_t left_direction = 1;
+static volatile int32_t right_direction = 1;
 
 void sensors_init(void) {
     // A2/A3: wheel counter digital inputs.
@@ -124,8 +126,22 @@ void GPIOPortA_Handler(void) {
     GPIO_PORTA_ICR_R = pending;
 
     if (pending & 0b00000100)
-        left_counter_ticks++;
+        left_counter_ticks += left_direction;
 
     if (pending & 0b00001000)
-        right_counter_ticks++;
+        right_counter_ticks += right_direction;
+}
+
+void set_wheel_directions(MotorPWM pwm) {
+    if (pwm.left > 0) {
+        left_direction = 1;
+    } else if (pwm.left < 0) {
+        left_direction = -1;
+    }
+
+    if (pwm.right > 0) {
+        right_direction = 1;
+    } else if (pwm.right < 0) {
+        right_direction = -1;
+    }
 }

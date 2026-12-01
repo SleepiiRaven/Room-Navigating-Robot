@@ -93,7 +93,6 @@ void wait_for_buttons(void) {
     UARTprintf("Both buttons pressed!\n");
 }
 
-// End of run: motors off, solid green, stay here until reset.
 void stop_finished(void) {
     apply_pwm((MotorPWM){0, 0});
     led_off(GREEN_LED | RED_LED | BLUE_LED);

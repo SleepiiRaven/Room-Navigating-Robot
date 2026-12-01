@@ -99,6 +99,10 @@ void motors_init() {
 
 // Incrementally configures the forward speed of a single motor
 int move_towards(int current, int target) {
+    if (target == 0 || (current > 0 && target < 0) || (current < 0 && target > 0)) {
+        return 0;
+    }
+
     // Increase motor speed to the target speed if motor is not moving fast enough
     if (current < target) {
         current += PWM_STEP;
@@ -173,6 +177,7 @@ void apply_motor_pwm(int pwm, int motor) {
 // Sends the pulses to the motors, based on the configured speed
 // (configured speeds are stored in the MotorPWM struct)
 void apply_pwm(MotorPWM pwm) {
+    set_wheel_directions(pwm);
     apply_motor_pwm(pwm.left, 0);
     apply_motor_pwm(pwm.right, 1);
 }

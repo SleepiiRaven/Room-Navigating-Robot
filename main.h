@@ -44,8 +44,8 @@ void led_off(uint8_t color);
 void fatal_error(const char *message) __attribute__((noreturn));
 
 typedef struct {
-    uint32_t left;
-    uint32_t right;
+    int32_t left;
+    int32_t right;
 } WheelCounters;
 
 typedef struct {
@@ -76,6 +76,7 @@ WheelCounters read_counters(void);
 MotorPWM calculate_pwm(const SensorReadings *sensors, MotorPWM current_pwm, uint32_t elapsed_ticks);
 void navigation_init(WheelCounters start_counters);
 int drift_ticks(WheelCounters counters);
+void set_wheel_directions(MotorPWM pwm);
 
 #define TICKS_PER_100_CM 96
 #define TICKS_PER_90_DEGREES 24
@@ -89,6 +90,7 @@ typedef enum {
 void finish_init(WheelCounters start_counters, uint32_t start_clock_ticks);
 FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_ticks);
 int finish_distance_cm(void);
+bool finish_gate_passed(void);
 
 void GPIOPortA_Handler(void);
 void motors_init(void);

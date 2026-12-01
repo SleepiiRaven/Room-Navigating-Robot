@@ -11,7 +11,7 @@
 #define COURSE_MIN_CM   (COURSE_LENGTH_CM * 8 / 10)
 #define COURSE_MAX_CM   (COURSE_LENGTH_CM * 2)
 #define COURSE_MAX_MS   120000
-#define WALL_STOP_CM    20
+#define WALL_STOP_CM   2000
 
 static WheelCounters start;
 static uint32_t start_clock;
@@ -27,6 +27,10 @@ void finish_init(WheelCounters start_counters, uint32_t start_clock_ticks) {
 
 int finish_distance_cm(void) {
     return distance_cm;
+}
+
+bool finish_gate_passed(void) {
+    return distance_cm >= COURSE_MIN_CM;
 }
 
 FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_ticks) {
