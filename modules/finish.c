@@ -7,11 +7,11 @@
 
 #include "main.h"
 
-#define COURSE_LENGTH_CM 2200
+#define COURSE_LENGTH_CM 2400
 #define COURSE_MIN_CM   (COURSE_LENGTH_CM * 8 / 10)
 #define COURSE_MAX_CM   (COURSE_LENGTH_CM * 2)
 #define COURSE_MAX_MS   120000
-#define WALL_STOP_CM   2000
+#define WALL_STOP_CM   40
 
 static WheelCounters start;
 static uint32_t start_ticks;
