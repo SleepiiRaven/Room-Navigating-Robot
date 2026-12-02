@@ -119,7 +119,7 @@ int sensors_read_ultrasonic(int sensor) {
 WheelCounters sensors_read_counters(void) {
     WheelCounters counters = {
         .left = left_counter_ticks,
-        .right = (int) (right_counter_ticks * 0.9) // account for drift
+        .right = (right_counter_ticks * 24) / 25// account for drift
     };
 
     return counters;
