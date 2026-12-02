@@ -7,7 +7,9 @@
 
 #include "main.h"
 
-#define STEER_GAIN_FACTOR 400
+#define STEER_GAIN_FACTOR 700
+#define LEFT_TRIM_PWM 1600
+#define SOFT_START_STEP 200
 
 // closer than this counts as an obstacle and forces the robot into avoidance
 #define OBSTACLE_CM 25
@@ -27,8 +29,8 @@
 // never turn past this many degrees:
 #define MAX_TURN_TICKS TICKS_PER_90_DEGREES
 
-// how much to rotate when turning back (about 105 degrees)
-#define BACK_OUT_TICKS (TICKS_PER_90_DEGREES * 7 / 6)
+// heading to back out to, on the other side of 0 (about 15 degrees)
+#define BACK_OUT_TICKS (TICKS_PER_90_DEGREES / 6)
 
 // speed when turning (halfway between min and max PWM)
 #define TURN_PWM ((PWM_MIN + PWM_MAX) / 2)
@@ -47,6 +49,7 @@ static int target_drift;
 static int turn_direction;
 static int near_count;
 static int maneuver_start_cm;
+static int drive_speed;
 
 static int drift_ticks(WheelCounters counters) {
     int left = (int)(counters.left - start.left);
@@ -78,7 +81,7 @@ static MotorPWM steer(int drift, int goal, int speed) {
         correction = -limit;
     }
 
-    MotorPWM result = {speed, speed};
+    MotorPWM result = {speed - LEFT_TRIM_PWM, speed};
 
     if (correction > 0) {
         result.left -= correction; // if left ahead slow the left wheel
@@ -103,9 +106,17 @@ void navigation_init(WheelCounters start_counters) {
     turn_direction = 1;
     near_count = 0;
     maneuver_start_cm = 0;
+    drive_speed = PWM_MIN;
 }
 
 MotorPWM navigation_update(const SensorReadings *sensors) {
+    if (drive_speed < PWM_MAX) {
+        drive_speed += SOFT_START_STEP;
+        if (drive_speed > PWM_MAX) {
+            drive_speed = PWM_MAX;
+        }
+    }
+
     int drift = drift_ticks(sensors->counters);
     bool left_near = is_near(sensors->left_ultrasonic_cm);
     bool right_near = is_near(sensors->right_ultrasonic_cm);
@@ -135,7 +146,7 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
 
         if (is_clear(sensors->left_ultrasonic_cm) && is_clear(sensors->right_ultrasonic_cm)) {
             start_pass(drift, sensors->counters);
-            return steer(drift, target_drift, PWM_MAX);
+            return steer(drift, target_drift, drive_speed);
         }
 
         if (turn_direction > 0) {
@@ -160,16 +171,16 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
             state = RETURN;
             target_drift = 0;
         }
-        return steer(drift, target_drift, PWM_MAX);
+        return steer(drift, target_drift, drive_speed);
 
     case RETURN:
         if (abs(drift) <= 1) {
             state = DRIVE;
         }
-        return steer(drift, 0, PWM_MAX);
+        return steer(drift, 0, drive_speed);
 
     case DRIVE:
     default:
-        return steer(drift, 0, PWM_MAX);
+        return steer(drift, 0, drive_speed);
     }
 }

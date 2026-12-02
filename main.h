@@ -82,6 +82,12 @@ WheelCounters sensors_read_counters(void);
 void sensors_set_wheel_directions(MotorPWM pwm);
 void GPIOPortA_Handler(void);
 
+void buzzer_init(void);
+void buzzer_tone(int frequency_hz, int duration_ms);
+void buzzer_beep(int duration_ms);
+void buzzer_play_start(void);
+void buzzer_play_finish(void);
+
 void navigation_init(WheelCounters start_counters);
 MotorPWM navigation_update(const SensorReadings *sensors);
 

@@ -47,6 +47,7 @@ static void init(void) {
     delay_ms(2000);
 
     sensors_init();
+    buzzer_init();
     IntMasterEnable();
 }
 
@@ -86,6 +87,7 @@ static void stop_finished(void) {
     led_off(ALL_LEDS);
     led_on(GREEN_LED);
     UARTprintf("FINISHED at %d cm\n", finish_distance_cm());
+    buzzer_play_finish();
     while (true) {}
 }
 
@@ -128,6 +130,7 @@ int main(void) {
     init();
     wait_for_buttons();
     led_off(ALL_LEDS);
+    buzzer_play_start();
 
     WheelCounters start_counters = sensors_read_counters();
     navigation_init(start_counters);

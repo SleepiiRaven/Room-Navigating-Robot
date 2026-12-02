@@ -1,3 +1,10 @@
+//
+// Morgan McMurray and Emma Schwartz
+// COMP 462 - Final Project | ERRORS MODULE
+// Fall 2026
+// Kurt Zierhut
+//
+
 #include "main.h"
 
 void fatal_error(const char *message) {
