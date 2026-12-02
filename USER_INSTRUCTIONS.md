@@ -6,30 +6,30 @@ The robot drives forward in a straight line, steers around obstacles, and stops 
 
 ## What you need
 
-- The robot with **6 AA batteries** installed.
-- A spare set of 6 AA batteries.
+- The robot with **6 AA batteries** installed
+- A spare set of 6 AA batteries
 - The course: a start line, some obstacles, and a flat end wall facing the start
 - Optional: a USB cable and a serial terminal (115200 baud) to watch the robot's logs
 
 ## Before each run
 
 1. **Check the batteries.** Each battery should measure above 1V. If it doesn't, you should replace it.
-2. **Check the sensors.** Nothing (wires, tape, fingers) should hang in front of the two ultrasonic sensors.
+2. **Check the sensors.** Nothing (wires, tape, fingers, dust) should hang in front of the two ultrasonic sensors.
 3. **Place the robot** behind the start line, pointing straight at the end wall. The direction it faces when you press start is the direction it will hold.
 
 ## Starting up the robot
 
 1. Turn the robot on with the power switch (or press the **RESET** button on the Tiva board).
 2. The LED turns **yellow** for about 2 seconds while the robot sets up.
-3. The LED starts **blinking blue**. The robot is ready and waiting.
-4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready.
+3. The LED starts **blinking blue** when the robot is ready and waiting to start.
+4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready. The blinking blue LED should either turn solid blue or turn off when it is ready.
 
 ## During the run
 
-- The robot speeds up over the first moment, then drives straight.
-- If an obstacle comes within about **25 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction.
-- The robot never turns more than **90 degrees** away from its starting direction. If it still sees an obstacle at 90 degrees, it backs up while turning toward the other side, then drives forward again.
-- Near the end of the course, when both sensors see the wall, it slows down instead of turning away.
+- The robot speeds up over the first moment, then drives straight
+- If an obstacle comes within about **25 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction
+- The robot never turns more than **90 degrees** away from its starting direction. If it still sees an obstacle at 90 degrees, it backs up while turning toward the other side, then drives forward again
+- Near the end of the course, when both sensors see the wall, it slows down instead of turning away
 
 Do not pick up or push the robot during a run.
 
