@@ -29,6 +29,9 @@
 #define RIGHT_COUNTER_PIN 0b00001000
 #define WHEEL_COUNTER_PINS (LEFT_COUNTER_PIN | RIGHT_COUNTER_PIN)
 #define ULTRASONIC_TIMEOUT_US 29990
+#define CLOCK_TICKS_PER_US (SYS_CLOCK_RATE / 1000000)
+#define ULTRASONIC_TIMEOUT_TICKS (ULTRASONIC_TIMEOUT_US * CLOCK_TICKS_PER_US)
+#define ULTRASONIC_MAX_CM ((ULTRASONIC_TIMEOUT_US * 343) / 20000)
 
 static volatile int32_t left_counter_ticks = 0;
 static volatile int32_t right_counter_ticks = 0;
@@ -79,10 +82,6 @@ void sensors_init(void) {
 }
 
 int sensors_read_ultrasonic(int sensor) {
-    int remaining_us = ULTRASONIC_TIMEOUT_US;
-    int echo_us = 0;
-    int distance_cm = -1;
-
     if (sensor != ULTRASONIC_LEFT && sensor != ULTRASONIC_RIGHT) {
         fatal_error("Ultrasonic: invalid sensor number");
     }
@@ -94,26 +93,27 @@ int sensors_read_ultrasonic(int sensor) {
     delay_us(10);
     GPIO_PORTD_DATA_R &= ~trigger_pin;
 
-    while (!(GPIO_PORTD_DATA_R & echo_pin) && remaining_us > 0) {
-        delay_us(1);
-        remaining_us--;
+    uint32_t trigger_ticks = clock_ticks();
+
+    while (!(GPIO_PORTD_DATA_R & echo_pin)) {
+        if (clock_ticks() - trigger_ticks > ULTRASONIC_TIMEOUT_TICKS) {
+            return ULTRASONIC_MAX_CM;
+        }
     }
 
-    while ((GPIO_PORTD_DATA_R & echo_pin) && remaining_us > 0) {
-        delay_us(1);
-        echo_us++;
-        remaining_us--;
+    uint32_t rise_ticks = clock_ticks();
+
+    while (GPIO_PORTD_DATA_R & echo_pin) {
+        if (clock_ticks() - trigger_ticks > ULTRASONIC_TIMEOUT_TICKS) {
+            return ULTRASONIC_MAX_CM;
+        }
     }
 
-    if (remaining_us > 0) {
-        distance_cm = (echo_us * 343) / 20000;
-        delay_us(remaining_us);
-    }
+    uint32_t echo_us = (clock_ticks() - rise_ticks) / CLOCK_TICKS_PER_US;
 
-    if (distance_cm < 0) {
-        fatal_error(sensor == ULTRASONIC_LEFT ? "Left ultrasonic: timeout" : "Right ultrasonic: timeout");
-    }
-    return distance_cm;
+    while (clock_ticks() - trigger_ticks < ULTRASONIC_TIMEOUT_TICKS) {}
+
+    return (int)((echo_us * 343) / 20000);
 }
 
 WheelCounters sensors_read_counters(void) {
