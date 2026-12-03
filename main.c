@@ -131,6 +131,7 @@ int main(void) {
     wait_for_buttons();
     led_off(ALL_LEDS);
     buzzer_play_start();
+    led_on(ALL_LEDS);
 
     WheelCounters start_counters = sensors_read_counters();
     navigation_init(start_counters);

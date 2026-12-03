@@ -22,10 +22,11 @@ The robot drives forward in a straight line, steers around obstacles, and stops 
 1. Turn the robot on with the power switch (or press the **RESET** button on the Tiva board).
 2. The LED turns **yellow** for about 2 seconds while the robot sets up.
 3. The LED starts **blinking blue** when the robot is ready and waiting to start.
-4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready. The blinking blue LED should either turn solid blue or turn off when it is ready.
+4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready. The robot plays a short start tune so people can step back. When the tune ends, the LED turns **white** and the robot starts driving.
 
 ## During the run
 
+- The LED stays **white** the whole time the robot is running and its wheels may move
 - The robot speeds up over the first moment, then drives straight
 - If an obstacle comes within about **35 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction
 - The robot never turns more than **90 degrees** away from its starting direction. It never drives backward. If it still sees an obstacle at 90 degrees, it pivots back the other way and tries the other side, up to 90 degrees

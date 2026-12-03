@@ -1,5 +1,5 @@
 //
-// Morgan McMurray and Emma Schwartz
+// Emma Schwartz
 // COMP 462 - Final Project | BUZZER MODULE
 // Fall 2026
 // Kurt Zierhut

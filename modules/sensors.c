@@ -1,5 +1,5 @@
 //
-// Morgan McMurray and Emma Schwartz
+// Emma Schwartz
 // COMP 462 - Final Project | SENSORS MODULE
 // Fall 2026
 // Kurt Zierhut
@@ -69,8 +69,6 @@ void sensors_init(void) {
     GPIO_PORTD_PUR_R &= ~0b11001100;
     GPIO_PORTD_PDR_R &= ~0b11001100;
 
-    // Start both trigger signals LOW.
-    GPIO_PORTD_DATA_R &= ~0b00001100;
     GPIO_PORTD_DIR_R &= ~0b11000000;
     GPIO_PORTD_DIR_R |= 0b00001100;
     GPIO_PORTD_DEN_R |= 0b11001100;

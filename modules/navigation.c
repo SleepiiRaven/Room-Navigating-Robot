@@ -1,5 +1,5 @@
 //
-// Morgan McMurray and Emma Schwartz
+// Morgan McMurray & Emma Schwartz
 // COMP 462 - Final Project | NAVIGATION MODULE
 // Fall 2026
 // Kurt Zierhut

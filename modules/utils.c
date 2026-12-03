@@ -1,3 +1,10 @@
+//
+// Morgan McMurray
+// COMP 462 - Final Project | UTILS MODULE
+// Fall 2026
+// Kurt Zierhut
+//
+
 #include "main.h"
 
 // Free-running timer: elapsed time includes sensor reads and serial logging.

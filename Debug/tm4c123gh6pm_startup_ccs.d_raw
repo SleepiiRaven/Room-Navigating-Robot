@@ -10,7 +10,7 @@ tm4c123gh6pm_startup_ccs.o: ../tm4c123gh6pm_startup_ccs.c ../main.h \
   /Users/emma/ti/TivaWare/driverlib/rom_map.h \
   /Users/emma/ti/TivaWare/driverlib/sysctl.h \
   /Users/emma/ti/TivaWare/driverlib/uart.h \
-  /Users/emma/ti/TivaWare/utils/uartstdio.h ../utils.h
+  /Users/emma/ti/TivaWare/utils/uartstdio.h
 ../main.h:
 /Users/emma/ti/TivaWare/inc/hw_memmap.h:
 /Users/emma/ti/TivaWare/inc/hw_types.h:
@@ -24,4 +24,3 @@ tm4c123gh6pm_startup_ccs.o: ../tm4c123gh6pm_startup_ccs.c ../main.h \
 /Users/emma/ti/TivaWare/driverlib/sysctl.h:
 /Users/emma/ti/TivaWare/driverlib/uart.h:
 /Users/emma/ti/TivaWare/utils/uartstdio.h:
-../utils.h:

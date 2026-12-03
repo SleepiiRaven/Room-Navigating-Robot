@@ -15,8 +15,6 @@
 #include "driverlib/uart.h"
 #include "utils/uartstdio.h"
 
-#include "utils.h"
-
 #define SYS_CLOCK_RATE 16000000U
 #define UART_BAUD_RATE 115200
 
@@ -95,3 +93,9 @@ void finish_init(WheelCounters start_counters, uint32_t start_clock_ticks);
 FinishStatus finish_update(const SensorReadings *sensors, uint32_t now_clock_ticks);
 int finish_distance_cm(void);
 bool finish_gate_passed(void);
+
+void uart_init(int baud, int clock_rate);
+void clock_init(void);
+uint32_t clock_ticks(void);
+void delay_ms(int milliseconds);
+void delay_us(int microseconds);
