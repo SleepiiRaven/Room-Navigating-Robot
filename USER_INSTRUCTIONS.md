@@ -43,7 +43,7 @@ The robot should eventually come to a stop. Your next step will vary based on th
 
 | Error message / symptom | Cause | Fix |
 |---|---|---|
-| `Left ultrasonic: timeout` or `Right ultrasonic: timeout` | That sensor got no echo back (nothing within about 5 m, a loose wire, or something blocking it) | Check the sensor's wires; make sure the course has a wall within range in front of the robot |
+| Robot drives into an obstacle without turning, *or* infinitely turns | An ultrasonic sensor is unplugged, loose, or blocked, so it reads "nothing ahead" | Check both sensors' wires and that nothing is in front of them |
 | `Stuck: blocked on both sides` | It turned 90 degrees both ways and something was in front of it the whole time | Clear a path, put the robot back at the start, press RESET |
 | `Course overrun: no end wall found` | It drove much farther than the course (twice its length) or ran over 2 minutes without seeing the end wall | Make sure the end wall is flat and faces the robot; check that it was pointed at the wall at the start |
 | Motors whine but the robot does not move | Batteries too weak or one missing | Replace all 6 batteries |
