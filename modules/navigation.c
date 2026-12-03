@@ -12,10 +12,10 @@
 #define SOFT_START_STEP 200
 
 // closer than this counts as an obstacle and forces the robot into avoidance
-#define OBSTACLE_CM 25
+#define OBSTACLE_CM 35
 
 // when an obstacle is farther than this lets the robot go forward
-#define CLEAR_CM 40
+#define CLEAR_CM 50
 
 // readings below this are probably sensor glitches, so we ignore em
 #define MIN_VALID_CM 2
@@ -23,14 +23,8 @@
 // how far to drive past an obstacle before turning back to its original heading
 #define PASS_CM 30
 
-// how far (max) to back up
-#define BACK_OUT_MAX_CM 30
-
 // never turn past this many degrees:
-#define MAX_TURN_TICKS TICKS_PER_90_DEGREES
-
-// heading to back out to, on the other side of 0 (about 15 degrees)
-#define BACK_OUT_TICKS (TICKS_PER_90_DEGREES / 6)
+#define MAX_TURN_TICKS (TICKS_PER_90_DEGREES * 5) / 6
 
 // speed when turning (halfway between min and max PWM)
 #define TURN_PWM ((PWM_MIN + PWM_MAX) / 2)
@@ -39,8 +33,7 @@ typedef enum {
     DRIVE,
     TURN_AWAY,
     PASS,
-    RETURN,
-    BACK_OUT
+    RETURN
 } NavigationState;
 
 static WheelCounters start;
@@ -50,6 +43,7 @@ static int turn_direction;
 static int near_count;
 static int maneuver_start_cm;
 static int drive_speed;
+static bool switched_side;
 
 static int drift_ticks(WheelCounters counters) {
     int left = (int)(counters.left - start.left);
@@ -107,6 +101,7 @@ void navigation_init(WheelCounters start_counters) {
     near_count = 0;
     maneuver_start_cm = 0;
     drive_speed = PWM_MIN;
+    switched_side = false;
 }
 
 MotorPWM navigation_update(const SensorReadings *sensors) {
@@ -133,15 +128,18 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
         }
 
         turn_direction = (left_near && !right_near) ? 1 : -1;
+        switched_side = false;
         state = TURN_AWAY;
     }
 
     switch (state) {
     case TURN_AWAY:
         if (turn_direction * drift >= MAX_TURN_TICKS) {
-            state = BACK_OUT;
-            maneuver_start_cm = traveled_cm(sensors->counters);
-            return (MotorPWM){0, 0};
+            if (switched_side) {
+                fatal_error("Stuck: blocked on both sides");
+            }
+            turn_direction = -turn_direction;
+            switched_side = true;
         }
 
         if (is_clear(sensors->left_ultrasonic_cm) && is_clear(sensors->right_ultrasonic_cm)) {
@@ -153,18 +151,6 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
             return (MotorPWM){TURN_PWM, 0};
         }
         return (MotorPWM){0, TURN_PWM};
-
-    case BACK_OUT:
-        if (-turn_direction * drift >= BACK_OUT_TICKS ||
-            maneuver_start_cm - traveled_cm(sensors->counters) >= BACK_OUT_MAX_CM) {
-            start_pass(drift, sensors->counters);
-            return (MotorPWM){0, 0};
-        }
-
-        if (turn_direction > 0) {
-            return (MotorPWM){-PWM_MAX, -PWM_MIN};
-        }
-        return (MotorPWM){-PWM_MIN, -PWM_MAX};
 
     case PASS:
         if (traveled_cm(sensors->counters) - maneuver_start_cm >= PASS_CM) {

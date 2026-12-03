@@ -27,8 +27,8 @@ The robot drives forward in a straight line, steers around obstacles, and stops 
 ## During the run
 
 - The robot speeds up over the first moment, then drives straight
-- If an obstacle comes within about **25 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction
-- The robot never turns more than **90 degrees** away from its starting direction. If it still sees an obstacle at 90 degrees, it backs up while turning toward the other side, then drives forward again
+- If an obstacle comes within about **35 cm**, the robot turns away from it, drives about **30 cm** past it, then turns back to its original direction
+- The robot never turns more than **90 degrees** away from its starting direction. It never drives backward. If it still sees an obstacle at 90 degrees, it pivots back the other way and tries the other side, up to 90 degrees
 - Near the end of the course, when both sensors see the wall, it slows down instead of turning away
 
 Do not pick up or push the robot during a run.
@@ -43,6 +43,7 @@ The robot should eventually come to a stop. Your next step will vary based on th
 | Error message / symptom | Cause | Fix |
 |---|---|---|
 | `Left ultrasonic: timeout` or `Right ultrasonic: timeout` | That sensor got no echo back (nothing within about 5 m, a loose wire, or something blocking it) | Check the sensor's wires; make sure the course has a wall within range in front of the robot |
+| `Stuck: blocked on both sides` | It turned 90 degrees both ways and something was in front of it the whole time | Clear a path, put the robot back at the start, press RESET |
 | `Course overrun: no end wall found` | It drove much farther than the course (twice its length) or ran over 2 minutes without seeing the end wall | Make sure the end wall is flat and faces the robot; check that it was pointed at the wall at the start |
 | Motors whine but the robot does not move | Batteries too weak or one missing | Replace all 6 batteries |
 | Robot restarts by itself (LED goes yellow again) | Battery voltage dropping when the motors start | Replace all 6 batteries |
