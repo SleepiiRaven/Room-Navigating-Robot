@@ -12,7 +12,6 @@
 // Exposed functions
 // - void buzzer_init(void)
 // - void buzzer_tone(int frequency_hz, int duration_ms)
-// - void buzzer_beep(int duration_ms)
 // - void buzzer_play_start(void)
 // - void buzzer_play_finish(void)
 //
@@ -23,38 +22,40 @@
 #define BUZZER_PIN 0b00000010
 #define CLOCK_TICKS_PER_MS (SYS_CLOCK_RATE / 1000)
 
+// Note frequencies used for the jingles that the buzzer makes
 #define NOTE_C4 262
 #define NOTE_D4 294
 #define NOTE_E4 330
 #define NOTE_F4 349
 #define NOTE_G4 392
-
-#define REST 0
-
-#define BPM 137
-#define QUARTER (60000 / BPM)
-#define EIGHTH (QUARTER / 2)
-#define SIXTEENTH (QUARTER / 4)
-#define DOTTED_EIGHTH (QUARTER * 3 / 8)
-#define HALF (QUARTER * 2)
-
 #define NOTE_C5 523
 #define NOTE_E5 659
 #define NOTE_F5 698
 #define NOTE_G5 784
 #define NOTE_C6 1047
 
+// Note lengths and time signatures used in the buzzer jingles
+#define BPM 137
+#define QUARTER (60000 / BPM)
+#define EIGHTH (QUARTER / 2)
+#define SIXTEENTH (QUARTER / 4)
+#define DOTTED_EIGHTH (QUARTER * 3 / 8)
+#define HALF (QUARTER * 2)
+#define REST 0
+
 typedef struct {
     int frequency_hz;
     int duration_ms;
 } Note;
 
+// These are the 3 beeps at the beginning of the robot run
 static const Note start_jingle[] = {
     {NOTE_C5, 120}, {REST, 40},
     {NOTE_E5, 120}, {REST, 40},
     {NOTE_G5, 250}
 };
 
+// "Material Girl" by Madonna
 static const Note finish_fanfare[] = {
     {REST, EIGHTH},
     {NOTE_C4, EIGHTH},
@@ -107,15 +108,15 @@ static void play(const Note *notes, int count) {
     }
 }
 
+// Initialize port E, turn on the clock, turn off analog, turn off UART (alternate function), enable digital I/O, set to output 
 void buzzer_init(void) {
     SYSCTL_RCGCGPIO_R |= PORT_E;
     while (!(SYSCTL_PRGPIO_R & PORT_E)) {}
 
     GPIO_PORTE_AFSEL_R &= ~BUZZER_PIN;
     GPIO_PORTE_AMSEL_R &= ~BUZZER_PIN;
-    GPIO_PORTE_DIR_R |= BUZZER_PIN;
-    GPIO_PORTE_DR8R_R |= BUZZER_PIN;
     GPIO_PORTE_DEN_R |= BUZZER_PIN;
+    GPIO_PORTE_DIR_R |= BUZZER_PIN;
 
     buzzer_off();
 }
@@ -139,12 +140,6 @@ void buzzer_tone(int frequency_hz, int duration_ms) {
         }
     }
 
-    buzzer_off();
-}
-
-void buzzer_beep(int duration_ms) {
-    GPIO_PORTE_DATA_R |= BUZZER_PIN;
-    wait_ms(duration_ms);
     buzzer_off();
 }
 
