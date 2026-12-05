@@ -121,7 +121,10 @@ void buzzer_init(void) {
     buzzer_off();
 }
 
+// Plays buzzer sounds based on inputted frequency and duration, controlled by pulse width modulation
 void buzzer_tone(int frequency_hz, int duration_ms) {
+    
+    // Turns off buzzer for specified time period when there's a rest note
     if (frequency_hz == REST) {
         buzzer_off();
         wait_ms(duration_ms);
@@ -133,13 +136,18 @@ void buzzer_tone(int frequency_hz, int duration_ms) {
     uint32_t start_ticks = clock_ticks();
     uint32_t toggle_ticks = start_ticks;
 
+    // Plays all other notes for the specified duration
     while (clock_ticks() - start_ticks < duration_ticks) {
+
+        // If over half the time has passed for the note to be played, make noise on the buzzer and get that note to HURRY UP
+        // Pretty sure this is to account for the *slightly* inaccurate timekeeping of the custom delay_ms function
         if (clock_ticks() - toggle_ticks >= half_period_ticks) {
             GPIO_PORTE_DATA_R ^= BUZZER_PIN;
             toggle_ticks += half_period_ticks;
         }
     }
 
+    // Turns off buzzer after note is played
     buzzer_off();
 }
 
