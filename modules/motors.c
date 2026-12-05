@@ -62,6 +62,8 @@ static void apply_motor(int pwm, int motor) {
 
         int magnitude = (pwm < 0) ? -pwm : pwm;
 
+        // PWM_MIN = 6400 (as established in main.h)
+        // PWM_LOAD = 15999 (as established here) --- this is the max frequency of the TIVA PWM module
         if (magnitude < PWM_MIN) {
             magnitude = PWM_MIN;
         }
@@ -69,6 +71,7 @@ static void apply_motor(int pwm, int motor) {
             magnitude = PWM_LOAD;
         }
 
+        // Move left motor forward if given PWM frequency > 0, and backward if given pwm frequency < 0
         if (pwm > 0) {
             PWM1_1_CMPA_R = PWM_LOAD - magnitude;
             PWM1_ENABLE_R |= 0b00000100;
@@ -85,6 +88,7 @@ static void apply_motor(int pwm, int motor) {
 
         int magnitude = (pwm < 0) ? -pwm : pwm;
 
+        // Just like with the left motor, scale the PWM magnitudes to frequencies the PWM module can actually output
         if (magnitude < PWM_MIN) {
             magnitude = PWM_MIN;
         }
@@ -92,6 +96,7 @@ static void apply_motor(int pwm, int motor) {
             magnitude = PWM_LOAD;
         }
 
+        // Also like the left motor, move right motor forward if given pwm frequency > 0 and backward if given frequency < 0
         if (pwm > 0) {
             PWM0_3_CMPA_R = PWM_LOAD - magnitude;
             PWM0_ENABLE_R |= 0b01000000;
