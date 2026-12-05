@@ -8,6 +8,7 @@
 #include "main.h"
 
 void fatal_error(const char *message) {
+    // we are NOT letting the default settings control what happens on a fatal error
     IntMasterDisable();
 
     // Stop PWM before doing any logging, including faults during startup.
