@@ -17,6 +17,16 @@ The robot drives forward in a straight line, steers around obstacles, and stops 
 2. **Check the sensors.** Nothing (wires, tape, fingers, dust) should hang in front of the two ultrasonic sensors.
 3. **Place the robot** behind the start line, pointing straight at the end wall. The direction it faces when you press start is the direction it will hold.
 
+## Safety
+
+- **To stop the robot at any time, flip the power switch off.** Pressing **RESET** on the Tiva board also stops the motors immediately.
+- Keep the path clear of people, bags, and cables. Stay at least 1 m away from the robot while the LED is **white**; the wheels can move at any time.
+- The start tune is the warning that the robot is about to move. Step back when you hear it.
+- Keep fingers, hair, and loose clothing away from the wheels while the robot is on.
+- Do not pick up the robot while it is running. Turn it off first.
+- Use only AA batteries of the same type and charge level. Remove them if they get hot, leak, or swell.
+- If anything smells hot or smokes, turn the power off and remove the batteries.
+
 ## Starting up the robot
 
 1. Turn the robot on with the power switch (or press the **RESET** button on the Tiva board).
