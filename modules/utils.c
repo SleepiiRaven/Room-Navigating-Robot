@@ -5,12 +5,23 @@
 // Kurt Zierhut
 //
 
+// 
+// Pins used
+// - A0 -i- (UART0 RX)
+// - A1 -o- (UART0 TX)
+// 
+// Exposed functions
+// - void clock_init(void)
+// - uint32_t clock_ticks(void)
+// - void uart_init(int baud, int clock_rate)
+// - void delay_ms(int milliseconds)
+// - void delay_us(int microseconds)
+//
+
 #include "main.h"
 
 // Free-running timer: elapsed time includes sensor reads and serial logging.
 void clock_init(void) {
-    SYSCTL_RCGCTIMER_R |= 1;
-    while (!(SYSCTL_PRTIMER_R & 1)) {}
     TIMER0_CTL_R = 0;
     TIMER0_CFG_R = TIMER_CFG_32_BIT_TIMER;
     TIMER0_TAMR_R = TIMER_TAMR_TAMR_PERIOD | TIMER_TAMR_TACDIR;
@@ -25,10 +36,6 @@ uint32_t clock_ticks(void) {
 }
 
 void uart_init(int baud, int clock_rate) {
-    // Enable the GPIO Peripheral used by the UART.
-    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
-    // Enable UART0
-    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_UART0);
     // Configure GPIO Pins for UART mode.
     MAP_GPIOPinConfigure(GPIO_PA0_U0RX);
     MAP_GPIOPinConfigure(GPIO_PA1_U0TX);

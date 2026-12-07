@@ -18,7 +18,6 @@
 
 #include "main.h"
 
-#define PORT_E 0b00010000
 #define BUZZER_PIN 0b00000010
 #define CLOCK_TICKS_PER_MS (SYS_CLOCK_RATE / 1000)
 
@@ -108,11 +107,8 @@ static void play(const Note *notes, int count) {
     }
 }
 
-// Initialize port E, turn on the clock, turn off analog, turn off UART (alternate function), enable digital I/O, set to output 
+// Initialize port E: turn off analog, turn off UART (alternate function), enable digital I/O, set to output 
 void buzzer_init(void) {
-    SYSCTL_RCGCGPIO_R |= PORT_E;
-    while (!(SYSCTL_PRGPIO_R & PORT_E)) {}
-
     GPIO_PORTE_AFSEL_R &= ~BUZZER_PIN;
     GPIO_PORTE_AMSEL_R &= ~BUZZER_PIN;
     GPIO_PORTE_DEN_R |= BUZZER_PIN;
@@ -121,7 +117,9 @@ void buzzer_init(void) {
     buzzer_off();
 }
 
-// Plays buzzer sounds based on inputted frequency and duration, controlled by pulse width modulation
+// Plays buzzer sounds based on inputted frequency and duration
+// Controls it by flipping the digital pin on and off really fast at the specified
+// frequency
 void buzzer_tone(int frequency_hz, int duration_ms) {
     
     // Turns off buzzer for specified time period when there's a rest note
@@ -139,8 +137,9 @@ void buzzer_tone(int frequency_hz, int duration_ms) {
     // Plays all other notes for the specified duration
     while (clock_ticks() - start_ticks < duration_ticks) {
 
-        // If over half the time has passed for the note to be played, make noise on the buzzer and get that note to HURRY UP
-        // Pretty sure this is to account for the *slightly* inaccurate timekeeping of the custom delay_ms function
+        // to correctly create a square wave, it needs to be on for half of a period
+        // where the period is the amount of time for each cycle (on then off)
+        // determined by the frequency that you want, then off for the other half
         if (clock_ticks() - toggle_ticks >= half_period_ticks) {
             GPIO_PORTE_DATA_R ^= BUZZER_PIN;
             toggle_ticks += half_period_ticks;

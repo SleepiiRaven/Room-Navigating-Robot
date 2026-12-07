@@ -5,6 +5,20 @@
 // Kurt Zierhut
 //
 
+// 
+// Pins used
+// - F0 -i- SW2 button
+// - F1 -o- Red LED
+// - F2 -o- Blue LED
+// - F3 -o- Green LED
+// - F4 -i- SW1 button
+// 
+// Exposed functions
+// - void led_on(uint8_t color)
+// - void led_off(uint8_t color)
+// - int main(void)
+//
+
 #include "main.h"
 
 #define BUTTONS 0b00010001
@@ -15,16 +29,22 @@ static MotorPWM current_pwm = {3200, 3200};
 
 static void init(void) {
     MAP_FPULazyStackingEnable();
+
+    SYSCTL_RCGCGPIO_R |= PORTS_USED;
+    SYSCTL_RCGCPWM_R |= PWM_MODULES_USED;
+    SYSCTL_RCGCTIMER_R |= TIMERS_USED;
+    SYSCTL_RCGCUART_R |= UARTS_USED;
+
+    while ((SYSCTL_PRGPIO_R & PORTS_USED) != PORTS_USED) {}
+    while ((SYSCTL_PRPWM_R & PWM_MODULES_USED) != PWM_MODULES_USED) {}
+    while ((SYSCTL_PRTIMER_R & TIMERS_USED) != TIMERS_USED) {}
+    while ((SYSCTL_PRUART_R & UARTS_USED) != UARTS_USED) {}
+
     uart_init(UART_BAUD_RATE, SYS_CLOCK_RATE);
 
     UARTprintf("     ==== COMP 462 Final Project Software Started ====     \n");
     UARTprintf("           by Morgan McMurray and Emma Schwartz.           \n");
     UARTprintf("To start, press and hold both buttons while the LED blinks.\n");
-
-    // Enable clock for used ports
-    SYSCTL_RCGCGPIO_R |= PORTS_USED;
-    // Wait for those clocks to enable
-    while ((SYSCTL_PRGPIO_R & PORTS_USED) != PORTS_USED);
 
     // Unlock Port F
     GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;

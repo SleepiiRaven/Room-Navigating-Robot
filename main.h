@@ -36,11 +36,15 @@
 #define ALL_LEDS (RED_LED | BLUE_LED | GREEN_LED)
 
 // Ports used:
-// - A
-// - B
-// - D
-// - F
-#define PORTS_USED 0b00110011
+// A (UART, wheel counters, left motor)
+// D (right motor, ultrasonics)
+// E (buzzer)
+// F (buttons, LEDs)
+
+#define PORTS_USED 0b00111001
+#define PWM_MODULES_USED 0b00000011
+#define TIMERS_USED 0b00000001
+#define UARTS_USED 0b00000001
 
 typedef struct {
     int32_t left;

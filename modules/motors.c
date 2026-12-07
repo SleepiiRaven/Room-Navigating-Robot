@@ -46,12 +46,14 @@ static int ramp_toward(int current, int target) {
         }
     }
 
-    // Return the incremental change to the current motor speed
+    // Return the new motor speed
     return current;
 }
 
-// pwm = frequency of current activation/deactivation; motor = 0 for left, 1 for right
-// Scales inputted PWM to a frequency the TIVA's PWM module can handle
+// pwm = duty cycle (how long the motor is on in each pulse)
+// of current activation/deactivation;
+// motor = 0 for left, 1 for right
+// Reverses a wheel if PWM is negative on that one.
 static void apply_motor(int pwm, int motor) {
     if (motor == MOTOR_LEFT) {
         PWM1_ENABLE_R &= ~0b00001100;
@@ -63,7 +65,7 @@ static void apply_motor(int pwm, int motor) {
         int magnitude = (pwm < 0) ? -pwm : pwm;
 
         // PWM_MIN = 6400 (as established in main.h)
-        // PWM_LOAD = 15999 (as established here) --- this is the max frequency of the TIVA PWM module
+        // PWM_LOAD = 15999 (as established here) --- this is the period (full power) of the TIVA PWM module
         if (magnitude < PWM_MIN) {
             magnitude = PWM_MIN;
         }
@@ -71,7 +73,7 @@ static void apply_motor(int pwm, int motor) {
             magnitude = PWM_LOAD;
         }
 
-        // Move left motor forward if given PWM frequency > 0, and backward if given pwm frequency < 0
+        // Move left motor forward if given PWM > 0, and backward if given pwm < 0
         if (pwm > 0) {
             PWM1_1_CMPA_R = PWM_LOAD - magnitude;
             PWM1_ENABLE_R |= 0b00000100;
@@ -96,7 +98,7 @@ static void apply_motor(int pwm, int motor) {
             magnitude = PWM_LOAD;
         }
 
-        // Also like the left motor, move right motor forward if given pwm frequency > 0 and backward if given frequency < 0
+        // Also like the left motor, move right motor forward if given pwm > 0 and backward if given pwm < 0
         if (pwm > 0) {
             PWM0_3_CMPA_R = PWM_LOAD - magnitude;
             PWM0_ENABLE_R |= 0b01000000;
@@ -108,14 +110,6 @@ static void apply_motor(int pwm, int motor) {
 }
 
 void motors_init(void) {
-    // ==== ENABLE PWM ====
-    SYSCTL_RCGCGPIO_R |= 0b00001001;
-    SYSCTL_RCGCPWM_R |= 0b00000011;
-
-    // Wait until both peripherals are ready.
-    while ((SYSCTL_PRGPIO_R & 0b00001001) != 0b00001001) {}
-    while ((SYSCTL_PRPWM_R & 0b00000011) != 0b00000011) {}
-
     // Use the system clock directly for PWM, without a divider.
     SYSCTL_RCC_R &= ~0b00000000000100000000000000000000;
 

@@ -5,6 +5,13 @@
 // Kurt Zierhut
 //
 
+// 
+// 
+// Exposed functions
+// - void navigation_init(WheelCounters start_counters)
+// - MotorPWM navigation_update(const SensorReadings *sensors)
+//
+
 #include "main.h"
 
 #define STEER_GAIN_FACTOR 700
@@ -24,7 +31,7 @@
 #define PASS_CM 30
 
 // never turn past this many degrees:
-#define MAX_TURN_TICKS (TICKS_PER_90_DEGREES * 5) / 6
+#define MAX_TURN_TICKS ((TICKS_PER_90_DEGREES * 5) / 6)
 
 // speed when turning (halfway between min and max PWM)
 #define TURN_PWM ((PWM_MIN + PWM_MAX) / 2)

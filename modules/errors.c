@@ -5,6 +5,19 @@
 // Kurt Zierhut
 //
 
+// 
+// Pins used
+// - A6 -o- Left Motor + (IN1), held LOW on error
+// - A7 -o- Left Motor - (IN2), held LOW on error
+// - D0 -o- Right Motor + (IN3), held LOW on error
+// - D1 -o- Right Motor - (IN4), held LOW on error
+// - F1 -o- Red LED
+// - A0/A1 -- UART0 (error messages)
+// 
+// Exposed functions
+// - void fatal_error(const char *message)
+//
+
 #include "main.h"
 
 void fatal_error(const char *message) {
@@ -36,8 +49,6 @@ void fatal_error(const char *message) {
     }
 
     // Make the indicator available even if normal initialization did not finish.
-    SYSCTL_RCGCGPIO_R |= 0b00100000;
-    while (!(SYSCTL_PRGPIO_R & 0b00100000)) {}
     GPIO_PORTF_AFSEL_R &= ~ALL_LEDS;
     GPIO_PORTF_AMSEL_R &= ~ALL_LEDS;
     GPIO_PORTF_DIR_R |= ALL_LEDS;
