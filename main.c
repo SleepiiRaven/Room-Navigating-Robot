@@ -95,6 +95,9 @@ static void wait_for_buttons(void) {
         }
     }
 
+    led_off(ALL_LEDS);
+    led_on(GREEN_LED);
+
     while ((GPIO_PORTF_DATA_R & BUTTONS) != BUTTONS) {
         delay_us(1000);
     }
