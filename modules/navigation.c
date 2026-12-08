@@ -39,8 +39,7 @@
 typedef enum {
     DRIVE,
     TURN_AWAY,
-    PASS,
-    RETURN
+    PASS
 } NavigationState;
 
 static WheelCounters start;
@@ -129,7 +128,7 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
         near_count = 0;
     }
 
-    if ((state == DRIVE || state == PASS || state == RETURN) && near_count >= 2) {
+    if ((state == DRIVE || state == PASS) && near_count >= 2) {
         if (left_near && right_near && finish_gate_passed()) {
             return steer(drift, 0, TURN_PWM);
         }
@@ -161,16 +160,10 @@ MotorPWM navigation_update(const SensorReadings *sensors) {
 
     case PASS:
         if (traveled_cm(sensors->counters) - maneuver_start_cm >= PASS_CM) {
-            state = RETURN;
+            state = DRIVE;
             target_drift = 0;
         }
         return steer(drift, target_drift, drive_speed);
-
-    case RETURN:
-        if (abs(drift) <= 1) {
-            state = DRIVE;
-        }
-        return steer(drift, 0, drive_speed);
 
     case DRIVE:
     default:
