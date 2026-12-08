@@ -25,7 +25,7 @@
 #define BUTTON_HOLD_MS 500
 #define BLINK_PERIOD_MS 1000
 
-static MotorPWM current_pwm = {3200, 3200};
+static MotorPWM current_pwm = {0, 0};
 
 static void init(void) {
     MAP_FPULazyStackingEnable();
@@ -50,8 +50,6 @@ static void init(void) {
     GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;
     GPIO_PORTF_CR_R |= 0b00000001;
     GPIO_PORTF_LOCK_R = 0b00000000;
-
-    GPIO_PORTF_LOCK_R = GPIO_LOCK_KEY;
 
     // Enable buttons & LEDs on Port F
     GPIO_PORTF_DIR_R |= 0b00001110;

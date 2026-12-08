@@ -86,7 +86,6 @@ void GPIOPortA_Handler(void);
 
 void buzzer_init(void);
 void buzzer_tone(int frequency_hz, int duration_ms);
-void buzzer_beep(int duration_ms);
 void buzzer_play_start(void);
 void buzzer_play_finish(void);
 
