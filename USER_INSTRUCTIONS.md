@@ -32,7 +32,7 @@ The robot drives forward in a straight line, steers around obstacles, and stops 
 1. Turn the robot on with the power switch (or press the **RESET** button on the Tiva board).
 2. The LED turns **yellow** for about 2 seconds while the robot sets up.
 3. The LED starts **blinking blue** when the robot is ready and waiting to start.
-4. To start, press and hold **both buttons** on the Tiva board for about **half a second**, then **let go** when you're ready. The robot plays a short start tune so people can step back. When the tune ends, the LED turns **white** and the robot starts driving.
+4. To start, press and hold **both buttons** on the Tiva board. After about **half a second** the LED turns **solid green**: the start is armed. **Let go** of the buttons when you're ready. The robot plays a short start tune so people can step back. When the tune ends, the LED turns **white** and the robot starts driving.
 
 ## During the run
 
